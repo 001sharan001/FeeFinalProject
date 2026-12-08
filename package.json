@@ -1,0 +1,13 @@
+{
+  "name": "campusgo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CampusGo demo with MySQL-backed live delivery location",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.14.0"
+  }
+}

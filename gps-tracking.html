@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live GPS · CampusGo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gps-main { max-width: 760px; padding: 34px 18px 90px; }
+    .gps-card { background: var(--surface, #fff); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 8px 28px rgba(20, 35, 29, .08); }
+    .gps-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+    .gps-head h1 { font-size:1.55rem; margin:0 0 6px; }
+    .gps-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0; }
+    .gps-stat { background:var(--bg-sunken, #f4f6f5); border-radius:12px; padding:14px; min-width:0; }
+    .gps-stat small { display:block; color:var(--ink-faint, #6b7771); margin-bottom:5px; }
+    .gps-stat strong { overflow-wrap:anywhere; }
+    .gps-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .gps-status { border-radius:999px; padding:7px 12px; font-size:.8rem; font-weight:700; background:#edf0ee; color:#53615a; }
+    .gps-status.is-live { background:#e2f5e9; color:#187245; }
+    .gps-status.is-offline { background:#fff0e8; color:#a44d16; }
+    .gps-note { font-size:.88rem; line-height:1.55; color:var(--ink-soft, #5a665f); margin-top:18px; }
+    .gps-form { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+    .gps-form label { display:grid; gap:6px; font-size:.82rem; font-weight:600; }
+    .gps-form input { min-width:0; padding:11px 12px; border:1px solid var(--border-strong, #cfd7d2); border-radius:10px; font:inherit; }
+    @media(max-width:560px) { .gps-card { padding:18px; } .gps-grid { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page-loader"><div class="loader-mark">CG</div></div>
+  <nav class="app-nav"><div class="wrap">
+    <a href="home.html" class="brand"><span class="brand-badge">CG</span>CampusGo</a>
+    <div class="app-nav-links"><a href="home.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a></div>
+  </div></nav>
+  <main class="wrap gps-main">
+    <section class="gps-card">
+      <div class="gps-head">
+        <div><p class="eyebrow" style="margin:0 0 5px;color:var(--primary)">Delivery tracking demo</p><h1 id="pageTitle">Live driver location</h1><div class="muted" id="orderLabel"></div></div>
+        <span id="statusBadge" class="gps-status">Connecting…</span>
+      </div>
+
+      <label id="codeLabel" class="field"><span>Demo access code</span><input id="accessCode" class="input" type="password" autocomplete="one-time-code" placeholder="Enter the code configured on the server"></label>
+      <div id="driverPanel" hidden>
+        <p class="gps-note">Keep this page open while delivering. Your phone will ask for location permission. Sharing stops when you press Stop or close the page.</p>
+        <div class="gps-actions"><button id="startButton" class="btn btn-primary"><i class="fa-solid fa-location-crosshairs"></i> Start sharing</button><button id="stopButton" class="btn btn-ghost" disabled>Stop sharing</button></div>
+      </div>
+
+      <div id="customerPanel" hidden>
+        <div class="gps-grid">
+          <div class="gps-stat"><small>Latitude</small><strong id="latitude">Waiting…</strong></div>
+          <div class="gps-stat"><small>Longitude</small><strong id="longitude">Waiting…</strong></div>
+          <div class="gps-stat"><small>GPS accuracy</small><strong id="accuracy">—</strong></div>
+          <div class="gps-stat"><small>Last update</small><strong id="updatedAt">—</strong></div>
+        </div>
+        <p class="gps-note" id="locationMessage">Waiting for the driver to start sharing. This page checks for updates every three seconds.</p>
+        <div class="gps-actions">
+          <a id="mapsLink" class="btn btn-primary" href="#" target="_blank" rel="noopener" hidden><i class="fa-solid fa-map-location-dot"></i> Open latest point in Maps</a>
+          <a id="driverLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener"><i class="fa-solid fa-motorcycle"></i> Driver phone link</a>
+          <button id="copyDriverLink" class="btn btn-ghost"><i class="fa-regular fa-copy"></i> Copy driver link</button>
+        </div>
+      </div>
+      <div id="errorMessage" class="form-error-banner" role="alert" hidden></div>
+      <p class="gps-note">For this class demo, a shared access code protects the location endpoint. The page shows exact coordinates and can open them in Google Maps; no Google Maps API key or Leaflet is used.</p>
+    </section>
+  </main>
+  <script src="gps-tracking.js"></script>
+</body>
+</html>
