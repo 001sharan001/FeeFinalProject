@@ -328,7 +328,7 @@
             </div>
               <${DeliveryMap} start=${startPlace} destination=${mapDestination} tracking=${!p.cancelled} progress=${p.deliveryProgress} replayToken=${replayToken} />
             <div className="map-card-foot">
-              <span className="muted">Route follows the approximate shortest mapped walkway from the food area to the nearest landmark for your delivery block. This is not GPS navigation.</span>
+              <span className="muted">Route follows the approximate shortest gray-road path from the food area to the nearest road access for your delivery block. This is not GPS navigation.</span>
             </div>
           </div>
 
@@ -399,7 +399,7 @@
         <div className="card map-card">
           <div className="map-card-head"><strong><i className="fa-solid fa-map-location-dot" style=${{ color: 'var(--primary)', marginRight: 6 }}></i>Chitkara campus map</strong><span className="muted">Route planner · no active timer</span></div>
           <${DeliveryMap} start="" destination="" tracking=${false} progress=${0} />
-          <div className="map-card-foot"><span className="muted">The route is an approximate shortest path across mapped campus walkways. It is a prototype and does not use GPS.</span></div>
+          <div className="map-card-foot"><span className="muted">The route follows an approximate network of gray campus roads. It is a prototype and does not use GPS.</span></div>
         </div>
       <//>`;
   }

@@ -21,7 +21,7 @@
   </style>
 </head>
 <body>
-  <header class="head"><a href="home.html">← CampusGo</a><h1>Chitkara Campus Route Map</h1><p>Plan an approximate shortest walking route between mapped campus landmarks.</p></header>
+  <header class="head"><a href="home.html">← CampusGo</a><h1>Chitkara Campus Route Map</h1><p>Plan an approximate shortest route along the gray campus roads.</p></header>
   <main class="layout">
     <section class="map-shell" id="shell" aria-label="Interactive campus map">
       <div class="world" id="world">
@@ -42,7 +42,7 @@
       <div class="actions"><button id="swap">Swap</button><button id="clear">Clear</button></div>
       <div class="error" id="error" role="alert"></div>
       <div class="result" id="result"><strong>Ready</strong><p>Choose start and destination to preview a route.</p></div>
-      <div class="method" id="method">Routes follow an approximate campus walkway graph using mapped landmarks. This is a prototype: it has no GPS position or surveyed pedestrian paths.</div>
+      <div class="method" id="method">Routes follow the approximate motorable roads shown in gray on the campus guide. This map is a prototype and does not use live GPS.</div>
     </aside>
   </main>
   <script>
@@ -64,29 +64,49 @@
       ['East Entrance',93,38],['North-East Parking',52,21],
     ];
 
-    // A small, editable walkway graph. Its geometry follows the guide map; Dijkstra selects the shortest graph route.
-    const graphNodes = {
-      'Main Gate':[7,28], 'Gate Walkway':[14,30], 'North Academic Cluster':[27,26], 'Car Parking North':[30,31],
-      'Alpha Zone':[22,39], 'Alpha Junction':[29,40], 'Chitkara Business School':[29,49], 'Beta Zone':[35,45],
-      'Central Academic Cluster':[41,34], 'Cricket Ground':[50,41], 'Central Food Area':[44,54], 'Bus Parking':[45,57],
-      'Central Road Bend':[46,47], 'Bus Parking North Bend':[48,51], 'Cricket Road West':[45,39], 'Cricket Road East':[55,42],
-      'Sports Arena':[19,59], 'Sports Junction':[24,62], 'Outdoor Sports Court':[27,68], 'Swimming Pool':[30,70],
-      'Seminar Halls':[38,66], 'South Academic Cluster':[54,63], 'Boys Hostels':[57,24], 'Hostel Road':[62,34],
-      'Girls Hostels':[67,42], 'East Green':[72,67], 'East Entrance':[93,38], 'Karnal Technology Campus':[60,83],
-      'South-West Parking':[12,73], 'North-East Parking':[52,21], 'Beta Walkway':[37,51], 'South Walkway':[47,62],
+    // Road centerlines are digitized in source-image pixels, then converted to the
+    // map viewport's percentage coordinates. All graph edges sit on gray roads.
+    const roadPixels = {
+      'Main Gate':[185,330], 'Gate Road West':[235,330], 'Gate Road East':[300,332],
+      'Alpha Road Bend':[355,342], 'North Car Park Road':[405,370], 'Central West Road':[465,405],
+      'Central Road Bend':[525,445], 'Food Road Junction':[635,505], 'Hostel Road West':[700,520],
+      'Hostel Road South West':[770,515], 'Hostel Road South East':[820,510],
+      'Cricket Road East Lower':[850,485], 'Cricket Road East Bend':[880,445],
+      'Cricket Road East Upper':[910,400], 'Hostel Road North East':[935,365],
+      'Boys Road East':[900,335], 'Boys Road North':[855,300], 'Boys Hostels Access':[815,275],
+      'Sports Road North':[180,390], 'Sports Road West':[190,440], 'Sports Road Bend':[230,480],
+      'Sports Road East':[285,510], 'Bus Parking South Road':[710,545], 'South Campus Road':[790,600],
+      'Karnal Road Bend':[850,650], 'Karnal Road West':[900,700],
+      'North Parking Road':[520,260], 'North Road Bend':[575,300], 'North Academic Road':[530,370],
     };
+    const imageToMapPoint = ([x,y]) => [x/1600*140.105-12.96,y/937*115.394-11.58];
+    const graphNodes = Object.fromEntries(Object.entries(roadPixels).map(([name,pixel])=>[name,imageToMapPoint(pixel)]));
     const edgePairs = [
-      ['Main Gate','Gate Walkway'],['Gate Walkway','North Academic Cluster'],['Gate Walkway','Alpha Zone'],['Gate Walkway','Sports Arena'],
-      ['North Academic Cluster','Car Parking North'],['Car Parking North','Central Academic Cluster'],['North Academic Cluster','Alpha Zone'],
-      ['Alpha Zone','Alpha Junction'],['Alpha Junction','Chitkara Business School'],['Alpha Junction','Beta Zone'],['Chitkara Business School','Beta Zone'],
-      ['Beta Zone','Central Academic Cluster'],['Beta Zone','Beta Walkway'],['Beta Walkway','Central Food Area'],['Beta Walkway','Bus Parking'],
-      ['Central Academic Cluster','Cricket Road West'],['Cricket Road West','Cricket Ground'],['Cricket Ground','Cricket Road East'],['Cricket Road East','Hostel Road'],
-      ['Central Food Area','Bus Parking'],['Central Food Area','Central Road Bend'],['Central Road Bend','Cricket Road West'],['Central Road Bend','Bus Parking North Bend'],['Bus Parking North Bend','Bus Parking'],
-      ['Cricket Ground','Boys Hostels'],['Boys Hostels','Hostel Road'],['Hostel Road','Girls Hostels'],['Girls Hostels','East Entrance'],['Girls Hostels','East Green'],
-      ['Sports Arena','Sports Junction'],['Sports Junction','Outdoor Sports Court'],['Outdoor Sports Court','Swimming Pool'],['Outdoor Sports Court','Seminar Halls'],
-      ['Seminar Halls','Bus Parking'],['Bus Parking','Central Food Area'],['Bus Parking','South Walkway'],['South Walkway','South Academic Cluster'],
-      ['South Academic Cluster','Girls Hostels'],['South Walkway','Karnal Technology Campus'],['South-West Parking','Sports Junction'],['North-East Parking','Boys Hostels'],
+      ['Main Gate','Gate Road West'],['Gate Road West','Gate Road East'],['Gate Road East','Alpha Road Bend'],
+      ['Alpha Road Bend','North Car Park Road'],['North Car Park Road','Central West Road'],
+      ['Central West Road','Central Road Bend'],['Central Road Bend','Food Road Junction'],
+      ['Food Road Junction','Hostel Road West'],['Hostel Road West','Hostel Road South West'],
+      ['Hostel Road South West','Hostel Road South East'],['Hostel Road South East','Cricket Road East Lower'],
+      ['Cricket Road East Lower','Cricket Road East Bend'],['Cricket Road East Bend','Cricket Road East Upper'],
+      ['Cricket Road East Upper','Hostel Road North East'],['Hostel Road North East','Boys Road East'],
+      ['Boys Road East','Boys Road North'],['Boys Road North','Boys Hostels Access'],
+      ['Gate Road West','Sports Road North'],['Sports Road North','Sports Road West'],
+      ['Sports Road West','Sports Road Bend'],['Sports Road Bend','Sports Road East'],
+      ['Food Road Junction','Bus Parking South Road'],
+      ['Bus Parking South Road','South Campus Road'],['South Campus Road','Karnal Road Bend'],
+      ['Karnal Road Bend','Karnal Road West'],['North Parking Road','North Road Bend'],
+      ['North Road Bend','Boys Road North'],['North Road Bend','North Academic Road'],
+      ['North Academic Road','North Car Park Road'],
     ];
+    const accessNodes = {
+      'North Academic Cluster':'North Academic Road','Alpha Zone':'Gate Road West','Car Parking North':'North Car Park Road',
+      'Beta Zone':'Central Road Bend','Chitkara Business School':'Central West Road','Central Academic Cluster':'North Academic Road',
+      'Cricket Ground':'Hostel Road West','Central Food Area':'Food Road Junction','Bus Parking':'Bus Parking South Road',
+      'Sports Arena':'Sports Road West','Outdoor Sports Court':'Sports Road East','Swimming Pool':'Sports Road East',
+      'Seminar Halls':'Food Road Junction','South Academic Cluster':'Bus Parking South Road','Boys Hostels':'Boys Hostels Access',
+      'Girls Hostels':'Hostel Road South East','East Green':'Cricket Road East Upper','East Entrance':'Hostel Road North East',
+      'Karnal Technology Campus':'Karnal Road West','South-West Parking':'Sports Road West','North-East Parking':'North Parking Road',
+    };
     const adjacency = Object.fromEntries(Object.keys(graphNodes).map((key) => [key, []]));
     const aspect = 1142 / 812;
     const edgeLength = (a,b) => Math.hypot((graphNodes[a][0]-graphNodes[b][0])*aspect,graphNodes[a][1]-graphNodes[b][1]);
@@ -109,8 +129,8 @@
       },{key:null,distance:Infinity}).key;
     }
     function shortestPath(startName,endName,startPoint,endPoint){
-      const exactStart=Object.hasOwn(adjacency,startName)?startName:nearestGraphNode(startPoint);
-      const exactEnd=Object.hasOwn(adjacency,endName)?endName:nearestGraphNode(endPoint);
+      const exactStart=Object.hasOwn(adjacency,startName)?startName:(accessNodes[startName]||nearestGraphNode(startPoint));
+      const exactEnd=Object.hasOwn(adjacency,endName)?endName:(accessNodes[endName]||nearestGraphNode(endPoint));
       const distance=Object.fromEntries(Object.keys(adjacency).map(k=>[k,Infinity]));
       const previous={}; const pending=new Set(Object.keys(adjacency)); distance[exactStart]=0;
       while(pending.size){
@@ -121,10 +141,7 @@
       }
       const keys=[];let cursor=exactEnd;keys.unshift(cursor);while(cursor!==exactStart&&previous[cursor]){cursor=previous[cursor];keys.unshift(cursor)}
       const points=keys.map(key=>({x:graphNodes[key][0],y:graphNodes[key][1]}));
-      if(Math.hypot(points[0].x-startPoint.x,points[0].y-startPoint.y)>.2)points.unshift(startPoint);
-      else points[0]=startPoint;
-      if(Math.hypot(points.at(-1).x-endPoint.x,points.at(-1).y-endPoint.y)>.2)points.push(endPoint);
-      else points[points.length-1]=endPoint;
+      // Keep route endpoints on the road; the pin remains beside the road at the destination.
       return points;
     }
     function view(){world.style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(${scale})`;}
@@ -157,11 +174,14 @@
       };
       const start=resolve(a),end=resolve(b);
       if(!start||!end){$('#error').textContent='Choose a start and destination from the campus landmark list.';return false;}
-      $('#error').textContent=''; A={x:Number(start[1]),y:Number(start[2])};B={x:Number(end[1]),y:Number(end[2])};
-      pinsVisible=true;routePoints=shortestPath(start[0],end[0],A,B);paint();
+      $('#error').textContent='';
+      const startNode=Object.hasOwn(adjacency,start[0])?start[0]:(accessNodes[start[0]]||nearestGraphNode({x:Number(start[1]),y:Number(start[2])}));
+      const endNode=Object.hasOwn(adjacency,end[0])?end[0]:(accessNodes[end[0]]||nearestGraphNode({x:Number(end[1]),y:Number(end[2])}));
+      A={x:graphNodes[startNode][0],y:graphNodes[startNode][1]};B={x:graphNodes[endNode][0],y:graphNodes[endNode][1]};
+      pinsVisible=true;routePoints=shortestPath(startNode,endNode,A,B);paint();
       const rect={width:world.clientWidth,height:world.clientHeight};let px=0;
       for(let i=1;i<routePoints.length;i++)px+=Math.hypot((routePoints[i].x-routePoints[i-1].x)*rect.width/100,(routePoints[i].y-routePoints[i-1].y)*rect.height/100);
-      const metres=px*.5;$('#result').innerHTML=`<strong>${metres<1000?Math.round(metres)+' m':(metres/1000).toFixed(2)+' km'}</strong><p>${start[0]} → ${end[0]}</p><p>Approximate shortest walkway route · ${Math.max(1,Math.round(metres/75))} min walk</p>`;
+      const metres=px*.5;$('#result').innerHTML=`<strong>${metres<1000?Math.round(metres)+' m':(metres/1000).toFixed(2)+' km'}</strong><p>${start[0]} → ${end[0]}</p><p>Approximate shortest mapped road route · ${Math.max(1,Math.round(metres/75))} min walk</p>`;
       return true;
     }
     const autoRoute=()=>{if(fromInput.value.trim()&&toInput.value.trim())route();};

@@ -243,6 +243,7 @@
     const theme = document.documentElement.getAttribute('data-theme') || 'light';
     const frameRef = React.useRef(null);
     const src = 'campus-route-map.html?embed=1&theme=' + encodeURIComponent(theme)
+      + '&mapVersion=road-network-v2'
       + '&tracking=' + (tracking ? '1' : '0')
       + '&replay=' + encodeURIComponent(replayToken)
       + '&from=' + encodeURIComponent(start || '')
