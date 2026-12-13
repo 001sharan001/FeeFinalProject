@@ -129,7 +129,8 @@
       } catch(error) {
         verifyButton.disabled = false;
         verifyButton.innerHTML = '<span class="btn-label">Verify & Continue</span>';
-        otpErr.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${error.message || 'Could not save verification.'}`;
+        const diagnostic = [error.code,error.detail].filter(Boolean).join(': ');
+        otpErr.textContent = [error.message || 'Could not save verification.',diagnostic].filter(Boolean).join(' ');
         return;
       }
     }

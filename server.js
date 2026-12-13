@@ -263,7 +263,12 @@ async function handleApi(req, res, url) {
     try {
       await pool.execute(`INSERT INTO verifications(user_id,college_id,gender,id_photo_path,verification_status,verified_at) VALUES(?,?,?,?, 'verified',NOW()) ON DUPLICATE KEY UPDATE college_id=VALUES(college_id),gender=VALUES(gender),id_photo_path=VALUES(id_photo_path),verification_status='verified',verified_at=NOW()`, [user.id,collegeId,String(data.idPhotoPath || '').slice(0,255) || null]);
       return sendJson(res, 200, { ok:true,status:'verified' });
-    } catch (error) { console.error('Student verification save failed:', error.message); return sendJson(res, error.code === 'ER_DUP_ENTRY' ? 409 : 503, { message: error.code === 'ER_DUP_ENTRY' ? 'That college ID is already linked to another account.' : 'Could not save your verification to MySQL.' }); }
+    } catch (error) {
+      console.error('Student verification save failed:', error.code || '', error.message);
+      if (error.code === 'ER_DUP_ENTRY') return sendJson(res, 409, { code:error.code,message:'That college ID is already linked to another account.' });
+      const detail = process.env.NODE_ENV === 'production' ? undefined : String(error.message || '').replace(/[\r\n]+/g,' ').slice(0,240);
+      return sendJson(res, 503, { code:error.code || 'VERIFICATION_SAVE_FAILED',message:'Could not save your verification to MySQL.',...(detail ? {detail} : {}) });
+    }
   }
 
   if (url.pathname === '/api/addresses' && req.method === 'GET') {

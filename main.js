@@ -131,7 +131,13 @@ const CampusGo = (() => {
       error.cause = cause; throw error;
     }
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) { const error = new Error(body.message || 'The request could not be completed.'); error.status = response.status; throw error; }
+    if (!response.ok) {
+      const error = new Error(body.message || 'The request could not be completed.');
+      error.status = response.status;
+      error.code = body.code;
+      error.detail = body.detail;
+      throw error;
+    }
     return body;
   }
 
