@@ -2,7 +2,7 @@
   "name": "campusgo",
   "version": "1.0.0",
   "private": true,
-  "description": "CampusGo demo with MySQL-backed live delivery location",
+  "description": "CampusGo campus ordering prototype with a MySQL backend",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"

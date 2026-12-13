@@ -9,7 +9,7 @@
   document.getElementById('navAvatar').textContent = (session?.name || 'S').trim()[0].toUpperCase();
 
   /* ---------------- Demo product data ---------------- */
-  const PRODUCTS = [
+  let PRODUCTS = [
     { id: 'h1', name: 'Toothpaste + Toothbrush Combo', cat: 'toiletries', price: 89,
       tags: 'Toiletries · Travel size', img: 'assets/hostel-essentials/toothpaste-toothbrush.jpg' },
     { id: 'h2', name: 'Shampoo Sachet Pack (6x)', cat: 'toiletries', price: 60,
@@ -39,6 +39,7 @@
   const grid = document.getElementById('heGrid');
   const resultCount = document.getElementById('heResultCount');
   let activeCat = 'all';
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g,(ch)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
   function render() {
     const list = activeCat === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === activeCat);
@@ -46,14 +47,14 @@
     grid.innerHTML = list.map((p) => `
       <div class="r-card">
         <div class="he-cover">
-          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </div>
         <div class="he-body">
-          <div class="he-name">${p.name}</div>
-          <div class="he-tags">${p.tags}</div>
+          <div class="he-name">${escapeHtml(p.name)}</div>
+          <div class="he-tags">${escapeHtml(p.tags)}</div>
           <div class="he-foot">
-            <span class="he-price">₹${p.price}</span>
-            <button class="he-add-btn" data-add="${p.id}">Add</button>
+            <span class="he-price">₹${Number(p.price).toFixed(0)}</span>
+            <button class="he-add-btn" data-add="${escapeHtml(p.id)}">Add</button>
           </div>
         </div>
       </div>
@@ -73,8 +74,10 @@
     const btn = e.target.closest('[data-add]');
     if (!btn) return;
     const product = PRODUCTS.find((p) => p.id === btn.dataset.add);
+    CampusGo.addToCart({id:product.id,name:product.name,price:Number(product.price),restaurant:'Hostel Essentials'});
     CampusGo.toast(`${product.name} added to cart`, 'success');
   });
 
   render();
+  if (session?.token) CampusGo.apiRequest('/api/products?section=hostel').then(({products})=>{if(Array.isArray(products)){PRODUCTS=products;render();}}).catch((error)=>console.info('Showing the built-in essentials catalog:',error.message));
 })();

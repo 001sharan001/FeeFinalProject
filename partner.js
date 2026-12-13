@@ -31,7 +31,7 @@
     box.addEventListener('change', () => chip.classList.toggle('is-checked', box.checked));
   });
 
-  document.getElementById('submitApplyBtn').addEventListener('click', () => {
+  document.getElementById('submitApplyBtn').addEventListener('click', async () => {
     let valid = true;
 
     const name = document.getElementById('apName');
@@ -73,18 +73,16 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> Submitting…';
 
-    setTimeout(() => {
-      CampusGo.setJSON(CampusGo.KEYS.PARTNER_APP, {
-        name: name.value.trim(),
-        collegeId: collegeId.value.trim(),
-        phone: phone.value.trim(),
-        slots,
-        status: 'pending',
-        submittedAt: Date.now(),
-      });
+    try {
+      if (session.token) await CampusGo.apiRequest('/api/partner-applications',{method:'POST',body:JSON.stringify({collegeId:collegeId.value.trim(),phone:phone.value.trim(),slots,idPhotoPath:uploadedFileName})});
+      CampusGo.setJSON(CampusGo.KEYS.PARTNER_APP, { name:name.value.trim(),collegeId:collegeId.value.trim(),phone:phone.value.trim(),slots,status:'pending',submittedAt:Date.now() });
       document.getElementById('panelForm').classList.remove('is-active');
       document.getElementById('panelSuccess').classList.add('is-active');
       CampusGo.toast('Application submitted successfully', 'success');
-    }, 1000);
+    } catch(error) {
+      CampusGo.toast(error.message || 'Could not save the application to MySQL.','error',5000);
+      btn.disabled = false;
+      btn.innerHTML = '<span class="btn-label">Submit Application</span>';
+    }
   });
 })();

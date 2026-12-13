@@ -76,7 +76,14 @@
   .we-cover {
     height: 128px; background-size: cover; background-position: center;
     position: relative; display: flex; align-items: flex-start; justify-content: space-between; padding: 12px;
+    overflow: hidden; background-image: linear-gradient(135deg, #f9e8ef, #f7dce5);
   }
+  .we-cover-rose { background-image:linear-gradient(135deg,#f8d9e2,#eeb8cd); }
+  .we-cover-lilac { background-image:linear-gradient(135deg,#e9def5,#cbb6e6); }
+  .we-cover-mint { background-image:linear-gradient(135deg,#d9f1e5,#a4d8c0); }
+  .we-cover-peach { background-image:linear-gradient(135deg,#fde8d9,#f6c6a6); }
+  .we-cover-blue { background-image:linear-gradient(135deg,#deedf5,#afd0e3); }
+  .we-product-icon { position:absolute; z-index:1; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:72px; height:72px; border-radius:24px; display:grid; place-items:center; color:#6f3b62; background:#ffffffb8; box-shadow:0 8px 20px #2b193322; font-size:2rem; }
   .we-cover::after {
     content: ''; position: absolute; inset: 0;
     background: linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.28));
@@ -120,7 +127,7 @@
       <button class="nav-icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon" data-theme-icon></i>
       </button>
-      <div class="avatar" id="navAvatar">S</div>
+      <a href="home.html#/profile" class="avatar" id="navAvatar" aria-label="Open my profile">S</a>
     </div>
   </div>
 </nav>

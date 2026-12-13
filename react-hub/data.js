@@ -7,9 +7,23 @@
   const CG = (window.CG = window.CG || {});
   const delay = (ms) => new Promise((r) => setTimeout(r, ms));
   async function api(path, options) {
-    const response = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(options && options.headers) }, ...options });
+    let response;
+    try {
+      const headers = { 'Content-Type': 'application/json', ...(options && options.headers) };
+      const session = typeof CampusGo !== 'undefined' ? CampusGo.getSession() : null;
+      if (session?.token) headers.Authorization = 'Bearer ' + session.token;
+      response = await fetch(path, { ...options, headers });
+    } catch (cause) {
+      const message = location.protocol === 'file:'
+        ? 'Open CampusGo through http://localhost:4173/home.html. Opening the file directly cannot reach the CampusGo API.'
+        : 'Cannot reach the CampusGo server. In D:\\SKSK-main, run npm start and open http://localhost:4173/home.html.';
+      const error = new Error(message); error.cause = cause; error.code = 'SERVER_UNREACHABLE'; throw error;
+    }
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || 'The server could not complete that request.');
+    if (!response.ok) {
+      const error = new Error(body.message || 'The server could not complete that request.');
+      error.status = response.status; error.code = body.code || 'API_ERROR'; throw error;
+    }
     return body;
   }
 
@@ -44,9 +58,8 @@
   const SOLD_OUT = new Set(['i6', 'i12', 'i17', 'i21']);
   const RESTAURANTS = RAW.map((r) => ({ ...r, items: r.items.map((it) => ({ ...it, available: !SOLD_OUT.has(it.id) })) }));
 
-  async function fetchRestaurants({ simulateFailure = false } = {}) {
+  async function fetchRestaurants() {
     await delay(200);
-    if (simulateFailure) throw new Error('Network error: could not load restaurants.');
     return (await api('/api/restaurants')).restaurants;
   }
   async function fetchRestaurant(id) {
@@ -59,9 +72,25 @@
   async function fetchOrders(email) {
     return (await api('/api/orders?email=' + encodeURIComponent(email))).orders;
   }
+  async function fetchProducts(section) { return (await api('/api/products?section=' + encodeURIComponent(section))).products; }
+  async function fetchProfile() { return api('/api/profile'); }
+  async function fetchCart() { return api('/api/cart'); }
+  async function addCartItem(itemCode) { return api('/api/cart/items',{method:'POST',body:JSON.stringify({itemCode,quantity:1})}); }
+  async function setCartItem(itemCode,quantity) {
+    if (quantity <= 0) return api('/api/cart/items',{method:'DELETE',body:JSON.stringify({itemCode})});
+    return api('/api/cart/items',{method:'PATCH',body:JSON.stringify({itemCode,quantity})});
+  }
+  async function clearCart() { return api('/api/cart',{method:'DELETE'}); }
+  async function fetchFavorites() { return (await api('/api/favorites')).favorites; }
+  async function toggleFavorite(outletCode) { return api('/api/favorites',{method:'POST',body:JSON.stringify({outletCode})}); }
+  async function savePrivacyPreferences(preferences) { return api('/api/privacy-preferences',{method:'PATCH',body:JSON.stringify(preferences)}); }
+  async function fetchPartnerApplications() { return (await api('/api/partner-applications')).applications; }
+  async function updateOrderStatus(orderCode, status) {
+    return (await api('/api/order-status', { method: 'PATCH', body: JSON.stringify({ orderCode, status }) }));
+  }
 
-  /* Order status is DERIVED from time since the order was placed (not stored),
-     so it keeps progressing after a refresh. DEMO_SPEED: 1 real minute = 12 simulated minutes. */
+  /* The timeline starts from the database placed_at timestamp and is accelerated for the prototype.
+     Advanced statuses written to MySQL take precedence over the demo timeline. */
   const DEMO_SPEED = 12;
   const PREP_MINUTES = 12;
   const TOTAL_MINUTES = 20;
@@ -70,25 +99,33 @@
     { key: 'accepted',  short: 'Accepted',  label: 'Accepted by the restaurant', at: 1 },
     { key: 'preparing', short: 'Preparing', label: 'Being prepared',             at: 3 },
     { key: 'ready',     short: 'Ready',     label: 'Ready for pickup',           at: 12 },
+    { key: 'on_the_way',short: 'On the way',label: 'On the way',                 at: 13 },
     { key: 'delivered', short: 'Delivered', label: 'Delivered',                  at: 20 },
   ];
   function getOrderProgress(order, now) {
+    if (order.status === 'cancelled') {
+      return { stageIndex: -1, stage: { key: 'cancelled', short: 'Cancelled', label: 'Order cancelled' }, delivered: false, cancelled: true, deliveryProgress: 0, minutesLeft: 0, secondsLeft: 0 };
+    }
     const simMin = Math.max(0, ((now - order.placedAt) / 60000) * DEMO_SPEED);
     let stageIndex = 0;
     STAGES.forEach((s, i) => { if (simMin >= s.at) stageIndex = i; });
-    // delivery leg: partner picks up at minute 12 (Ready) and arrives at minute 20 -> 0..1
-    const deliveryProgress = Math.min(1, Math.max(0, (simMin - PREP_MINUTES) / (TOTAL_MINUTES - PREP_MINUTES)));
+    // Use an explicitly stored database status when it has advanced beyond the initial value;
+    // otherwise keep the accelerated demo timeline for a self-contained prototype.
+    const storedStage = STAGES.findIndex((s) => s.key === order.status);
+    if (order.status && order.status !== 'placed' && storedStage >= 0) stageIndex = storedStage;
+    // delivery leg: partner pickup at minute 12 and arrival at minute 20 -> 0..1
+    const delivered = stageIndex === STAGES.length - 1;
+    const deliveryProgress = delivered ? 1 : Math.min(1, Math.max(0, (simMin - PREP_MINUTES) / (TOTAL_MINUTES - PREP_MINUTES)));
     return {
-      stageIndex, stage: STAGES[stageIndex], delivered: stageIndex === STAGES.length - 1,
+      stageIndex, stage: STAGES[stageIndex], delivered,
       deliveryProgress, minutesLeft: Math.max(0, Math.ceil(TOTAL_MINUTES - simMin)),
+      secondsLeft: delivered ? 0 : Math.max(0, Math.ceil((TOTAL_MINUTES - simMin) * 60 / DEMO_SPEED)),
     };
   }
 
   const PAYMENT_METHODS = [['upi', 'UPI'], ['cod', 'Cash on delivery'], ['wallet', 'CampusGo wallet']];
 
-  CG.api = { fetchRestaurants, fetchRestaurant, placeOrderRequest, fetchOrders };
-  const TOTAL_DISTANCE_M = 640;   // dummy food-court -> hostel distance
-  const PARTNER = { name: 'Rohit Mehta', initials: 'RM', rating: 4.8, vehicle: 'Splendor+', plate: 'PB65 CG 4471' };
-  CG.orders = { STAGES, PREP_MINUTES, DEMO_SPEED, TOTAL_DISTANCE_M, PARTNER, getOrderProgress };
+  CG.api = { fetchRestaurants, fetchRestaurant, placeOrderRequest, fetchOrders, updateOrderStatus, fetchProducts, fetchProfile, fetchCart, addCartItem, setCartItem, clearCart, fetchFavorites, toggleFavorite, savePrivacyPreferences, fetchPartnerApplications };
+  CG.orders = { STAGES, PREP_MINUTES, DEMO_SPEED, getOrderProgress };
   CG.PAYMENT_METHODS = PAYMENT_METHODS;
 })();

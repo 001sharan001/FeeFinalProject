@@ -147,6 +147,7 @@
         $('locationMessage').textContent = 'Waiting for the driver to start sharing.';
         return;
       }
+
       const lat = row.latitude == null ? NaN : Number(row.latitude);
       const lng = row.longitude == null ? NaN : Number(row.longitude);
       $('latitude').textContent = Number.isFinite(lat) ? lat.toFixed(6) : '—';

@@ -1102,6 +1102,20 @@ img { max-width: 100%; display: block; }
   display: none;
 }
 
+/* Product imagery and interaction polish for campus essentials. */
+.he-cover img { transition: transform .35s ease; }
+.r-card:hover .he-cover img { transform: scale(1.045); }
+.we-cover { overflow:hidden; isolation:isolate; }
+.we-cover::before { content:""; position:absolute; inset:12px; border:1px solid #ffffff77; border-radius:18px; transform:rotate(-5deg); }
+.we-cover::after { display:block; content:""; position:absolute; width:190px; height:190px; right:-60px; bottom:-125px; border-radius:50%; background:#ffffff55; }
+.we-product-icon { width:82px; height:82px; border-radius:27px; font-size:2.25rem; transition:transform .24s ease, box-shadow .24s ease; }
+.r-card:hover .we-product-icon { transform:translate(-50%,-50%) rotate(-5deg) scale(1.06); box-shadow:0 12px 26px #2b193333; }
+.we-body { min-height:154px; }
+.we-foot { margin-top:auto; }
+@media (prefers-reduced-motion: reduce) {
+  .he-cover img, .we-product-icon { transition:none !important; }
+}
+
 @media (max-width: 640px) {
   .wrap { padding-inline: 18px; }
   .welcome-band { padding: 24px 22px; }

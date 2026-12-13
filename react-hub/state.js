@@ -29,21 +29,25 @@
   const DELIVERY_FEE = 15;
   const { create, persist } = zustand;
 
-  const useCartStore = create(persist((set) => ({
+  const useCartStore = create(persist((set, get) => ({
     items: {},      // { [itemId]: { id, name, price, restaurant, qty } }
     isOpen: false,  // is the cart drawer open?
-    add: (item) => set((s) => {
-      const cur = s.items[item.id];
-      return { items: { ...s.items, [item.id]: { ...item, qty: (cur ? cur.qty : 0) + 1 } } };
-    }),
-    decrement: (id) => set((s) => {
-      const cur = s.items[id];
-      if (!cur) return s;
-      const items = { ...s.items };
-      if (cur.qty <= 1) delete items[id]; else items[id] = { ...cur, qty: cur.qty - 1 };
-      return { items };
-    }),
-    clear: () => set({ items: {} }),
+    add: (item) => {
+      const quantity = (get().items[item.id]?.qty || 0) + 1;
+      set((s) => ({ items: { ...s.items, [item.id]: { ...item, qty: quantity } } }));
+      if (CampusGo.getSession()?.token) CG.api?.addCartItem(item.id).catch((error)=>console.warn('Could not sync cart item:',error.message));
+    },
+    decrement: (id) => {
+      const cur = get().items[id];
+      if (!cur) return;
+      const quantity = cur.qty - 1;
+      set((s) => { const items={...s.items}; if(quantity<=0)delete items[id];else items[id]={...cur,qty:quantity};return{items}; });
+      if (CampusGo.getSession()?.token) CG.api?.setCartItem(id,quantity).catch((error)=>console.warn('Could not sync cart item:',error.message));
+    },
+    clear: () => {
+      set({ items: {} });
+      if (CampusGo.getSession()?.token) CG.api?.clearCart().catch((error)=>console.warn('Could not clear saved cart:',error.message));
+    },
     openCart: () => set({ isOpen: true }),
     closeCart: () => set({ isOpen: false }),
   }), { name: 'cg_cart_react', partialize: (s) => ({ items: s.items }) }));
@@ -81,7 +85,13 @@
   function AuthProvider({ children }) {
     const [user] = useState(readSession);   // lazy initial state: reads storage once
     useEffect(() => { if (!user) window.location.href = 'index.html'; }, [user]); // route guard
-    const signOut = useCallback(() => { localStorage.removeItem('cg_session'); window.location.href = 'index.html'; }, []);
+    const signOut = useCallback(() => {
+      // Revoke the server-side session before removing the only copy of its token.
+      const revoke = window.CampusGo?.apiRequest?.('/api/auth/session', { method: 'DELETE' });
+      localStorage.removeItem('cg_session');
+      Promise.resolve(revoke).catch((error) => console.info('Signed out locally; server session will expire:', error.message));
+      window.location.href = 'index.html';
+    }, []);
     const value = useMemo(() => ({ user, signOut }), [user, signOut]);
     if (!user) return null;
     return html`<${AuthContext.Provider} value=${value}>${children}<//>`;
@@ -184,16 +194,33 @@
   }
 
   // Tiny hash router: #/restaurant/r1  ->  { name: 'restaurant', id: 'r1' }
-  const parseHash = () => {
-    const [name, id] = location.hash.replace(/^#\/?/, '').split('/');
+  const parseHash = (hash = location.hash) => {
+    const [name, id] = hash.replace(/^#\/?/, '').split('/');
     return { name: name || 'restaurants', id };
   };
   function useHashRoute() {
     const [route, setRoute] = useState(parseHash);
     useEffect(() => {
       const onChange = () => setRoute(parseHash());
+      // Home's quick links use full-looking same-page URLs (home.html#/orders).
+      // Handle them at the document level so subroutes always rerender in place.
+      const onRouteLink = (event) => {
+        const anchor = event.target.closest && event.target.closest('a[href]');
+        if (!anchor) return;
+        const target = new URL(anchor.href, location.href);
+        if (target.origin !== location.origin || target.pathname !== location.pathname || !/^#\/(restaurants|orders|track|order|profile)(\/|$)/.test(target.hash)) return;
+        event.preventDefault();
+        if (target.hash !== location.hash) history.pushState(null, '', target.hash);
+        setRoute(parseHash(target.hash));
+      };
       window.addEventListener('hashchange', onChange);
-      return () => window.removeEventListener('hashchange', onChange);
+      window.addEventListener('popstate', onChange);
+      document.addEventListener('click', onRouteLink, true);
+      return () => {
+        window.removeEventListener('hashchange', onChange);
+        window.removeEventListener('popstate', onChange);
+        document.removeEventListener('click', onRouteLink, true);
+      };
     }, []);
     const go = useCallback((path) => { location.hash = '#/' + path; }, []);
     return { route, go };

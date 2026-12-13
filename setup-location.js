@@ -27,7 +27,7 @@
   laneHostel.addEventListener('click', () => selectLane('hostel'));
   laneDay.addEventListener('click', () => selectLane('day'));
 
-  finishBtn.addEventListener('click', () => {
+  finishBtn.addEventListener('click', async () => {
     let valid = true;
 
     if (currentLane === 'hostel') {
@@ -86,6 +86,25 @@
 
     finishBtn.disabled = true;
     finishBtn.innerHTML = '<span class="spinner"></span> Setting things up…';
+
+    const session = CampusGo.getSession();
+    if (session?.token) {
+      const onboarding = CampusGo.getOnboarding();
+      const address = currentLane === 'hostel' ? onboarding.hostel : onboarding.dayscholar;
+      try {
+        await CampusGo.apiRequest('/api/addresses',{method:'POST',body:JSON.stringify({
+          lane:currentLane === 'hostel' ? 'hostel' : 'dayscholar',
+          name:currentLane === 'hostel' ? address.name : address.block,
+          floor:address.floor,room:address.room,
+          notes:address.notes || '',freePeriod:address.freePeriod || '',isDefault:true,
+        })});
+      } catch(error) {
+        CampusGo.toast(error.message || 'Could not save your address to MySQL.','error',5000);
+        finishBtn.disabled = false;
+        finishBtn.innerHTML = '<span class="btn-label">Save and Continue</span>';
+        return;
+      }
+    }
 
     setTimeout(() => {
       CampusGo.toast('You\u2019re all set — welcome to CampusGo!', 'success');

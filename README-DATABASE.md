@@ -1,97 +1,90 @@
-# CampusGo database setup and DBMS viva notes
+# CampusGo MySQL setup and React connection
 
-CampusGo now uses MySQL for its React restaurant list, outlet menus, checkout, order history, and the latest driver GPS point. The browser still keeps the current cart and sign-in demo session in localStorage. The demo sign-in is not server authentication; the backend uses the signed-in email only to associate evaluation orders.
+CampusGo uses MySQL for accounts, verification, campus addresses, restaurants, essentials products, carts, favorites, partner applications, orders, receipts, privacy settings, and campus-map landmarks. The evaluation database is named `campusgo_eval` so it can be installed beside an older `campusgo` database without deleting it. The scripts target MySQL 8.0.16 or newer (for enforced `CHECK` constraints); `INTERSECT` and `EXCEPT` examples need MySQL 8.0.31 or newer.
+
+## Load everything into MySQL
+
+1. Start MySQL Server and open MySQL Workbench.
+2. Open [`database/campusgo.sql`](database/campusgo.sql), then use **File → Run SQL Script** or select all and execute. It creates the original food-ordering tables and the added account, product, cart, partner, address, and privacy modules, plus sample catalog data, campus-map points, views, a function, procedures, and triggers. The seed rows are safe to rerun.
+3. Open [`database/dbms-use-cases.sql`](database/dbms-use-cases.sql) and run each numbered example separately to learn the queries and collect your evaluation outputs.
+4. Run `CALL sp_place_demo_order('DBMS Demo Student','dbms-demo@example.edu','9876543210','Boys Hostels','upi','i4',2);` to test the stored order procedure. It returns the generated order code and totals.
+5. Run `SELECT * FROM v_order_receipts ORDER BY created_at DESC;`, then `CALL sp_report_outlet_menu_counts();` to inspect the receipt and cursor report.
+
+If your MySQL server is older than 8.0.16, update it before running the script because older versions may parse but not enforce `CHECK` constraints. The project database is intentionally named `campusgo_eval`; the script does not drop or overwrite an existing `campusgo` database.
+
+## Connect the Node API to MySQL
+
+The React browser app must not connect straight to MySQL. A browser would expose the database host, username and password to every visitor. CampusGo already has the correct shape:
+
+```text
+React page (browser)  --fetch('/api/...')-->  Node server.js  --mysql2-->  MySQL
+```
+
+The React API wrappers are in `react-hub/data.js`; the Node routes and MySQL connection pool are in `server.js`. The server reads `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` from a local `.env` file. API statements use parameter placeholders (`?`) for user-provided values. Checkout creates the student/order in one transaction and calls `sp_add_order_item`; the MySQL triggers maintain totals and status history.
+
+### Local connection steps
+
+In MySQL Workbench, create a limited local app account (choose your own password):
+
+```sql
+CREATE USER IF NOT EXISTS 'campusgo_app'@'localhost' IDENTIFIED BY 'choose-a-strong-local-password';
+GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON campusgo_eval.* TO 'campusgo_app'@'localhost';
+CREATE USER IF NOT EXISTS 'campusgo_app'@'127.0.0.1' IDENTIFIED BY 'choose-a-strong-local-password';
+GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON campusgo_eval.* TO 'campusgo_app'@'127.0.0.1';
+```
+
+In PowerShell from the project root, copy the template and set the same password:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Keep `.env` private; it is ignored by Git. Set `DB_PASSWORD` to the password you chose above and confirm `DB_NAME=campusgo_eval`. Then start the Node API and website:
+
+```powershell
+npm install
+npm start
+```
+
+Open `http://localhost:4173/api/health`. A healthy connection returns `ok: true` and `schema: "ready"`. Then visit `http://localhost:4173/home.html`. The campus map reads landmark coordinates from `GET /api/campus-places` and falls back to its built-in prototype list if the database is not ready.
+
+### Teammates and shared data
+
+Every teammate needs Node.js, MySQL Server, and a local `.env`; never commit or share your `.env` or MySQL password. To run independently, each teammate imports `database/campusgo.sql` into their own MySQL and uses their own app-account password. Their databases and app data will be separate.
+
+For everyone to see the same records, one machine or hosted MySQL service must stay online as the shared database. The teammate running the Node API sets `DB_HOST` to the MySQL server address and creates a limited MySQL account that is allowed to connect from that API machine. Other teammates run the website/API and point their own `.env` at that server, or they access the API server URL directly. Do not expose MySQL port 3306 to the public internet; use a trusted private network/VPN or a secured hosted database, and keep the API and its credentials on the trusted server. A shared database is not created by pushing the repository to GitHub.
+
+### React request example
+
+For example, `react-hub/data.js` loads restaurant/menu data like this:
+
+```js
+const response = await fetch('/api/restaurants');
+if (!response.ok) throw new Error('Could not load outlets');
+const { restaurants } = await response.json();
+```
+
+That URL is same-origin with the page. Node receives it, runs a parameterized query with `mysql2`, and returns JSON. Checkout follows the same path with `POST /api/orders`; React sends item codes and quantities, while the server retrieves authoritative prices from MySQL. Never put a MySQL password in React code, HTML, or a `VITE_`/browser environment variable.
 
 ## Tables and relationships
 
-- `students` stores the student's name, email and phone. Email is unique.
-- `outlets` stores each food outlet and its display details.
-- `menu_items` stores outlet menu items. Each item has a foreign key to one outlet.
-- `orders` stores delivery details, payment choice, status and order totals. Each order belongs to one student.
-- `order_items` stores the items and quantities in each order. Unit price and item name are copied as a receipt snapshot, so historic orders stay correct if a menu changes.
-- `order_status_history` stores each status event and its time.
-- `driver_locations` stores the latest GPS point for an order. It has one row per order, linked by a foreign key; this demo does not keep every GPS point as a route history.
+- `students` stores a unique email and contact details.
+- `outlets` stores restaurant details; `categories` and `outlet_categories` represent normalized many-to-many tags.
+- `menu_items` belongs to one outlet and uses a unique item code.
+- `orders` belongs to one student and can reference a campus place.
+- `order_items` stores one purchased line and the item-name/price snapshot for the receipt.
+- `order_status_history` stores each status transition.
+- `campus_places` stores named map points as x/y percentages on the guide illustration; `saved_places` is the student/place junction table for DBMS relationship examples.
+- Account and cross-device features are described in [`DBMS-EVALUATION-GUIDE.md`](DBMS-EVALUATION-GUIDE.md): `users`, sessions, verification/reset records, saved addresses, partner applications/slots, products, cart, favorites, privacy settings, delivery assignments, and product order snapshots.
 
-Relationship summary: one outlet has many menu items; one student has many orders; one order has many order items and status events; one order has at most one current driver location. Foreign keys protect these relationships. Indexes support email lookup, student order history, outlet menus, order status, and order detail queries.
+The ER model and normalization rationale are in [DBMS-EVALUATION-GUIDE.md](DBMS-EVALUATION-GUIDE.md). The full schema and procedural SQL are in `database/campusgo.sql`.
 
-## Setup in MySQL Workbench
+## What to explain in the viva
 
-1. Start the local MySQL Server and open Workbench.
-2. Open `database/live-tracking.sql`, select the full script, and execute it. It creates the `campusgo` database, seven tables, and the 12 sample outlets and 36 menu items. It is safe to re-run: the seed rows update by their unique codes instead of duplicating them.
-3. If you already ran the older GPS-only schema, its `driver_locations.order_id` column was text. To migrate that old demo table, first execute `DROP TABLE campusgo.driver_locations;` in Workbench, then run the new full script. This clears only saved demo GPS points; orders and menu are retained.
-4. Create an app-specific local MySQL account (choose your own password):
-
-```sql
-CREATE USER IF NOT EXISTS 'campusgo_app'@'127.0.0.1' IDENTIFIED BY 'choose-a-password';
-GRANT SELECT, INSERT, UPDATE, DELETE ON campusgo.* TO 'campusgo_app'@'127.0.0.1';
-```
-
-5. In the project folder, create `.env` from `.env.example` and set that account password. `.env` is ignored by Git. Keep the MySQL password private.
-6. Run `npm install`, then `npm run start`. Open `http://localhost:4173/api/health`; it should return `"database":"connected"` and `"schema":"ready"`. Open the site at `http://localhost:4173/home.html` so the pages and API share the same server origin.
-
-For a phone GPS demo, open an HTTPS tunnel to port 4173 on both devices. Do not expose MySQL port 3306 to the internet. The driver browser needs to remain open and allow location permission.
-
-## Queries to demonstrate in the DBMS evaluation
-
-```sql
-USE campusgo;
-
--- 1. Show all normalized outlet and menu records with a JOIN.
-SELECT o.name AS outlet, m.name AS item, m.price, m.is_available
-FROM outlets o
-JOIN menu_items m ON m.outlet_id = o.outlet_id
-ORDER BY o.name, m.name;
-
--- 2. Count items offered by each outlet.
-SELECT o.name AS outlet, COUNT(m.menu_item_id) AS item_count
-FROM outlets o
-LEFT JOIN menu_items m ON m.outlet_id = o.outlet_id
-GROUP BY o.outlet_id, o.name
-ORDER BY item_count DESC;
-
--- 3. Review orders and totals.
-SELECT order_code, status, subtotal, delivery_fee, total, created_at
-FROM orders ORDER BY created_at DESC;
-
--- 4. Display one order's receipt (replace the sample order code).
-SELECT o.order_code, s.full_name, oi.item_name, oi.quantity,
-       oi.unit_price, oi.line_total, o.total
-FROM orders o
-JOIN students s ON s.student_id = o.student_id
-JOIN order_items oi ON oi.order_id = o.order_id
-WHERE o.order_code = 'CG-1234567890';
-
--- 5. Aggregate orders by status.
-SELECT status, COUNT(*) AS order_count, SUM(total) AS order_value
-FROM orders GROUP BY status;
-
--- 6. Show the status timeline for one order.
-SELECT o.order_code, h.status, h.note, h.changed_at
-FROM order_status_history h
-JOIN orders o ON o.order_id = h.order_id
-WHERE o.order_code = 'CG-1234567890'
-ORDER BY h.changed_at;
-
--- 7. Inspect the latest driver GPS fix for an order.
-SELECT o.order_code, d.latitude, d.longitude, d.accuracy_m,
-       d.is_sharing, d.updated_at
-FROM driver_locations d JOIN orders o ON o.order_id = d.order_id;
-```
-
-## How the React app uses MySQL
-
-React calls same-origin `/api/...` endpoints using `fetch`. Node.js runs the local HTTP server and uses the `mysql2` package to query MySQL with parameterized statements. Outlet browsing and menu pages read database rows. Checkout sends item codes and quantities; the server checks availability and takes prices from MySQL instead of trusting browser prices. It inserts the student if needed, creates the order and order items, and records the first status event in one transaction. If any insert fails, the transaction rolls back. Order history and order tracking reload from MySQL. GPS writes the latest position to the order's `driver_locations` row.
-
-## Viva explanation
-
-**Why MySQL?** CampusGo has structured records and clear relationships. A relational database is suitable for linking students, orders, menu items and delivery locations while preserving consistency with primary and foreign keys.
-
-**Why separate `orders` and `order_items`?** One order can include multiple products. Storing each product as a separate row avoids repeating order fields and makes totals, quantities and joins easier to query.
-
-**Why copy the item name and unit price into `order_items`?** They form a purchase snapshot. If the outlet later changes its menu, an old receipt still shows the name and price that applied when the student ordered.
-
-**What does a transaction do here?** It groups student lookup/creation, order insertion, line insertion and initial history insertion into one unit. Commit saves them together; rollback prevents a partial order.
-
-**What is parameterized SQL?** Values are passed separately from the query text using placeholders (`?`). This avoids building SQL by concatenating user input and helps prevent SQL injection.
-
-**What is not production-ready?** Sign-in is still a frontend demo, not verified by the server; demo order queries are associated by email. Payment methods are labels only, not payment processing. The demo stores only the latest GPS fix, and the shared GPS code is not per-user authorization. Those are clear future steps rather than claims of completed production features.
+- **Why separate `orders` and `order_items`?** One order has several lines; the child table avoids repeating order facts and the purchase snapshot preserves historical prices.
+- **Why normalize outlet categories?** A category applies to many outlets and an outlet can have multiple categories; the junction table models that many-to-many relation without storing a JSON list.
+- **What does the checkout transaction do?** It creates/updates a student, creates an order, adds its lines through a procedure, and commits together; the exception handler rolls back failures.
+- **What do the triggers do?** Order-line triggers adjust subtotal/total by the changed line amount. Order triggers automatically append status-history events.
+- **How does React reach MySQL?** React calls same-origin Node API routes with `fetch`; only Node has database credentials and runs SQL.
+- **What is still a demo?** Password reset codes are surfaced only in local development; no email provider is configured. ID verification is a prototype and does not upload or review the ID document. Payment labels are not payment processing. The route map is a prototype, not GPS or a road-routing service.
