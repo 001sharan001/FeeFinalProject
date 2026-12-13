@@ -2,6 +2,8 @@
 
 CampusGo uses MySQL for accounts, verification, campus addresses, restaurants, essentials products, carts, favorites, partner applications, orders, receipts, privacy settings, and campus-map landmarks. The evaluation database is named `campusgo_eval` so it can be installed beside an older `campusgo` database without deleting it. The scripts target MySQL 8.0.16 or newer (for enforced `CHECK` constraints); `INTERSECT` and `EXCEPT` examples need MySQL 8.0.31 or newer.
 
+For teammates, download the [CampusGo setup guide PDF](output/pdf/CampusGo_Teammate_Setup.pdf).
+
 ## Load everything into MySQL
 
 1. Start MySQL Server and open MySQL Workbench.
