@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Become a Partner · CampusGo</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="style.css">
 <style>
   .partner-main { padding: 28px 0 90px; display: flex; flex-direction: column; gap: 36px; }
   .hero-stats { display: flex; gap: 36px; margin-top: 22px; flex-wrap: wrap; }
@@ -51,7 +51,7 @@
       <button class="nav-icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon" data-theme-icon></i>
       </button>
-      <div class="avatar" id="navAvatar">S</div>
+      <a href="home.html#/profile" class="avatar" id="navAvatar" aria-label="Open my profile">S</a>
     </div>
   </div>
 </nav>
@@ -196,7 +196,7 @@
   <a href="profile.html" class="tabbar-item"><i class="fa-solid fa-user"></i>Profile</a>
 </nav>
 
-<script src="assets/js/main.js"></script>
+<script src="main.js"></script>
 <script>
   // Personalize avatar initial
   const s = CampusGo.getSession();

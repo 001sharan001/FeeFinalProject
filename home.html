@@ -3,157 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Home · CampusGo</title>
+<title>CampusGo · Order Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<style>
-  .home-main { padding: 28px 0 100px; display: flex; flex-direction: column; gap: 32px; }
-  .search-row { display: flex; gap: 12px; }
-  .search-row .input-icon-wrap { flex: 1; }
-  .sort-btn { flex: 0 0 auto; }
-  section > .section-head { margin-top: 4px; }
-</style>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="react-hub/react-hub.css?v=campusgo-road-network-v2">
 </head>
 <body>
-
 <div class="page-loader"><div class="loader-mark">CG</div></div>
 
-<!-- ============ APP NAV ============ -->
 <nav class="app-nav">
   <div class="wrap">
-    <span class="brand"><span class="brand-badge">CG</span>CampusGo</span>
-
+    <a href="home.html" class="brand"><span class="brand-badge">CG</span>CampusGo</a>
     <div class="app-nav-links">
       <a href="home.html" class="nav-link is-active"><i class="fa-solid fa-house"></i> Home</a>
       <a href="hostel-essentials.html" class="nav-link"><i class="fa-solid fa-bag-shopping"></i> Hostel Essentials</a>
       <a href="womens-essentials.html" class="nav-link"><i class="fa-solid fa-heart"></i> Women's Essentials</a>
       <a href="partner-landing.html" class="nav-link nav-link-accent"><i class="fa-solid fa-motorcycle"></i> Become a Partner</a>
     </div>
-
     <div class="nav-right">
       <span class="wallet-chip"><i class="fa-solid fa-wallet"></i> ₹<span id="walletAmount">450</span></span>
       <button class="nav-icon-btn" aria-label="Notifications">
-        <i class="fa-solid fa-bell"></i>
-        <span class="nav-badge">3</span>
+        <i class="fa-solid fa-bell"></i><span class="nav-badge">3</span>
       </button>
       <button class="nav-icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon" data-theme-icon></i>
       </button>
-      <div class="avatar" id="navAvatar">S</div>
+      <a href="home.html#/profile" class="avatar" id="navAvatar" aria-label="Open my profile">S</a>
     </div>
   </div>
 </nav>
 
-<main class="wrap home-main">
-
-  <!-- ============ WELCOME BAND ============ -->
-  <section class="welcome-band fade-up">
-    <div style="position:relative; z-index:1;">
-      <p class="eyebrow" style="color:var(--accent); margin-bottom:4px;">Good to see you</p>
-      <h1 style="font-size:1.7rem;" id="welcomeName">Welcome back!</h1>
-      <span class="location-chip" id="locationChip"><i class="fa-solid fa-location-dot"></i> Loading your spot…</span>
-    </div>
-    <div class="quick-actions">
-      <a href="home.html#restaurants" class="quick-action-btn"><i class="fa-solid fa-bowl-food"></i> Order Food</a>
-      <a href="hostel-essentials.html" class="quick-action-btn"><i class="fa-solid fa-basket-shopping"></i> Essentials</a>
-      <a href="womens-essentials.html" class="quick-action-btn"><i class="fa-solid fa-heart"></i> Private Order</a>
-      
-    </div>
-  </section>
-
-  <!-- ============ PROMO STRIP ============ -->
-  <section>
-    <div class="promo-strip">
-      <div class="promo-card" style="background:linear-gradient(135deg,#0F6E52,#0B5340);">
-        <strong>Flat 20% off</strong>
-        <span>On your first 3 orders this week</span>
-      </div>
-      <div class="promo-card" style="background:linear-gradient(135deg,#C7841F,#8A5A0F);">
-        <strong>Free delivery</strong>
-        <span>Group orders above ₹300</span>
-      </div>
-      <div class="promo-card" style="background:linear-gradient(135deg,#2E6FBB,#1D4C85);">
-        <strong>Daily Meal Deal</strong>
-        <span>Thali + drink at ₹99 till 3 PM</span>
-      </div>
-      <div class="promo-card" style="background:linear-gradient(135deg,#D6483B,#9C2F26);">
-        <strong>Exam-week ORS combo</strong>
-        <span>Delivered in under 15 minutes</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CATEGORIES ============ -->
-  <section>
-    <div class="section-head"><h2 style="font-size:1.15rem;">Categories</h2></div>
-    <div class="category-scroll" id="categoryScroll">
-      <button class="category-chip is-active" data-cat="all"><i class="fa-solid fa-border-all"></i>All</button>
-      <button class="category-chip" data-cat="veg"><i class="fa-solid fa-leaf"></i>Veg</button>
-      <button class="category-chip" data-cat="nonveg"><i class="fa-solid fa-drumstick-bite"></i>Non-Veg</button>
-      <button class="category-chip" data-cat="cafe"><i class="fa-solid fa-mug-saucer"></i>Cafe</button>
-      <button class="category-chip" data-cat="bakery"><i class="fa-solid fa-bread-slice"></i>Bakery</button>
-      <button class="category-chip" data-cat="healthy"><i class="fa-solid fa-carrot"></i>Healthy</button>
-      <button class="category-chip" data-cat="fastfood"><i class="fa-solid fa-burger"></i>Fast Food</button>
-    </div>
-  </section>
-
-  <!-- ============ SEARCH ============ -->
-  <section>
-    <div class="search-row">
-      <div class="input-icon-wrap">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input class="input" type="text" id="searchInput" placeholder="Search restaurants, dishes, or cuisines…">
-      </div>
-      <button class="btn btn-ghost sort-btn" id="sortBtn"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort</button>
-    </div>
-  </section>
-
-  <!-- ============ RESTAURANTS ============ -->
-  <section id="restaurants">
-    <div class="section-head">
-      <h2 style="font-size:1.15rem;">Popular on campus</h2>
-      <span class="faint" style="font-size:0.82rem;" id="resultCount">8 places</span>
-    </div>
-    <div class="grid-restaurants" id="restaurantGrid"><!-- injected by home.js --></div>
-  </section>
-
-</main>
-
-<!-- ============ CART ============ -->
-<button class="cart-fab" id="cartFab">
-  <i class="fa-solid fa-bag-shopping"></i>
-  <span id="cartFabCount">0 items</span>
-  <span>·</span>
-  <span id="cartFabTotal">₹0</span>
-</button>
-
-<div class="cart-drawer-overlay" id="cartOverlay"></div>
-<aside class="cart-drawer" id="cartDrawer" aria-label="Your cart">
-  <div class="cart-drawer-head">
-    <h3 style="font-size:1.1rem;">Your Cart</h3>
-    <button class="nav-icon-btn" id="closeCart" aria-label="Close cart"><i class="fa-solid fa-xmark"></i></button>
+<section class="wrap welcome-band fade-up" style="margin-top:24px;">
+  <div style="position:relative;z-index:1;">
+    <p class="eyebrow" style="color:var(--accent);margin-bottom:4px;">Good to see you</p>
+    <h1 style="font-size:1.7rem;" id="welcomeName">Welcome back!</h1>
+    <span class="location-chip" id="locationChip"><i class="fa-solid fa-location-dot"></i> Your campus spot</span>
   </div>
-  <div class="cart-drawer-body" id="cartBody"><!-- injected by home.js --></div>
-  <div class="cart-drawer-foot">
-    <div class="cart-summary-row"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
-    <div class="cart-summary-row"><span>Delivery fee</span><span id="cartDeliveryFee">₹15</span></div>
-    <div class="cart-summary-row total"><span>Total</span><span id="cartTotal">₹0</span></div>
-    <button class="btn btn-primary btn-block" id="checkoutBtn">
-      <span class="btn-label">Proceed to Checkout</span>
-    </button>
+  <div class="quick-actions">
+    <a href="home.html#/restaurants" class="quick-action-btn"><i class="fa-solid fa-bowl-food"></i> Order Food</a>
+    <a href="hostel-essentials.html" class="quick-action-btn"><i class="fa-solid fa-basket-shopping"></i> Essentials</a>
+    <a href="womens-essentials.html" class="quick-action-btn"><i class="fa-solid fa-heart"></i> Private Order</a>
+    <a href="home.html#/track" class="quick-action-btn"><i class="fa-solid fa-location-crosshairs"></i> Track Order</a>
+    <a href="home.html#/orders" class="quick-action-btn"><i class="fa-solid fa-receipt"></i> My Orders</a>
   </div>
-</aside>
+</section>
 
-<!-- ============ MOBILE TAB BAR ============ -->
+<div id="root"></div>
+
+<script src="main.js"></script>
+<script>window.CAMPUSGO_HOME_ALLOWED = CampusGo.requireStep('home');</script>
+<script>
+  window.CAMPUSGO_EMBEDDED_HOME = true;
+  const session = CampusGo.getSession();
+  const onboarding = CampusGo.getOnboarding();
+  document.getElementById('welcomeName').textContent = `Welcome back, ${(session?.name || 'Student').split(' ')[0]}!`;
+  document.getElementById('navAvatar').textContent = (session?.name || 'S').trim()[0].toUpperCase();
+  const locationChip = document.getElementById('locationChip');
+  if (onboarding.lane === 'hostel' && onboarding.hostel) {
+    locationChip.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${onboarding.hostel.name} · Room ${onboarding.hostel.room}`;
+  } else if (onboarding.lane === 'dayscholar' && onboarding.dayscholar) {
+    locationChip.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${onboarding.dayscholar.block} · ${onboarding.dayscholar.room}`;
+  }
+  if (!CampusGo.canAccessWomensEssentials()) {
+    document.querySelectorAll('a[href="womens-essentials.html"]').forEach((link) => {
+      link.classList.add('is-locked');
+      link.setAttribute('aria-disabled', 'true');
+      link.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-lock" style="font-size:0.7rem;"></i>');
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        CampusGo.toast('This is a private, women-only section', 'info');
+      });
+    });
+  }
+</script>
 <nav class="mobile-tabbar">
   <a href="home.html" class="tabbar-item is-active"><i class="fa-solid fa-house"></i>Home</a>
   <a href="hostel-essentials.html" class="tabbar-item"><i class="fa-solid fa-bag-shopping"></i>Essentials</a>
   <a href="womens-essentials.html" class="tabbar-item"><i class="fa-solid fa-heart"></i>Private</a>
   <a href="partner-landing.html" class="tabbar-item"><i class="fa-solid fa-motorcycle"></i>Earn</a>
-  <a href="profile.html" class="tabbar-item"><i class="fa-solid fa-user"></i>Profile</a>
+  <a href="home.html#/track" class="tabbar-item"><i class="fa-solid fa-location-crosshairs"></i>Track</a>
 </nav>
-
-<script src="assets/js/main.js"></script>
-<script src="assets/js/home.js"></script>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/htm.umd.js"></script>
+<script src="vendor/zustand.js"></script>
+<script src="react-hub/data.js?v=campusgo-road-network-v2"></script>
+<script src="react-hub/state.js?v=campusgo-road-network-v2"></script>
+<script src="react-hub/ui.js?v=campusgo-road-network-v2"></script>
+<script src="react-hub/app.js?v=campusgo-road-network-v2"></script>
 </body>
 </html>

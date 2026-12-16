@@ -104,7 +104,7 @@
     CampusGo.toast('New OTP sent (demo code: 1234)', 'info');
   });
 
-  document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+  document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
     const entered = otpBoxes.map((b) => b.value).join('');
     const otpErr = document.getElementById('otpError');
 
@@ -119,6 +119,21 @@
       return;
     }
     otpErr.innerHTML = '';
+
+    if (session?.token) {
+      const verifyButton = document.getElementById('verifyOtpBtn');
+      verifyButton.disabled = true;
+      verifyButton.innerHTML = '<span class="spinner"></span> Saving verification…';
+      try {
+        await CampusGo.apiRequest('/api/verification',{method:'POST',body:JSON.stringify({collegeId:collegeIdInput.value.trim(),gender:genderSelect.value,idPhotoPath:uploadedFileName})});
+      } catch(error) {
+        verifyButton.disabled = false;
+        verifyButton.innerHTML = '<span class="btn-label">Verify & Continue</span>';
+        const diagnostic = [error.code,error.detail].filter(Boolean).join(': ');
+        otpErr.textContent = [error.message || 'Could not save verification.',diagnostic].filter(Boolean).join(' ');
+        return;
+      }
+    }
 
     // Advance the route pin from step 2 to step 3
     rail.style.setProperty('--fill', '100%');

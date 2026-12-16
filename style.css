@@ -1026,4 +1026,98 @@ img { max-width: 100%; display: block; }
 .benefit-card { padding: 22px; text-align: left; }
 .benefit-card i { font-size: 1.4rem; color: var(--primary); margin-bottom: 10px; display: block; }
 
+/* ========================================================================== */
+/* 20. SMALL VISUAL REFINEMENTS                                               */
+/* Remove this section to return to the previous styling.                     */
+/* ========================================================================== */
+:root {
+  --r-sm: 7px;
+  --r-md: 12px;
+  --r-lg: 17px;
+  --r-xl: 25px;
+  --shadow-soft: 0 4px 14px rgba(16, 25, 23, 0.05);
+  --shadow-elevated: 0 12px 28px rgba(16, 25, 23, 0.09);
+  --shadow-pop: 0 18px 44px rgba(16, 25, 23, 0.15);
+}
 
+[data-theme="dark"] {
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.2);
+  --shadow-elevated: 0 12px 28px rgba(0, 0, 0, 0.32);
+  --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+.app-nav {
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.welcome-band {
+  background: var(--primary-dark);
+}
+
+.welcome-band::after {
+  background: radial-gradient(100% 110% at 100% 0%, rgba(255, 255, 255, 0.08), transparent 62%);
+}
+
+.quick-action-btn {
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.quick-action-btn:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.category-chip:hover {
+  transform: translateY(-1px);
+}
+
+.r-card {
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
+}
+
+.r-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+.btn-primary {
+  box-shadow: none;
+}
+
+.btn-primary:hover {
+  box-shadow: var(--shadow-soft);
+  transform: none;
+}
+
+.he-cover {
+  height: 148px;
+  background-color: var(--bg-sunken);
+}
+
+.he-cover::after {
+  display: none;
+}
+
+/* Product imagery and interaction polish for campus essentials. */
+.he-cover img { transition: transform .35s ease; }
+.r-card:hover .he-cover img { transform: scale(1.045); }
+.we-cover { overflow:hidden; isolation:isolate; }
+.we-cover::before { content:""; position:absolute; inset:12px; border:1px solid #ffffff77; border-radius:18px; transform:rotate(-5deg); }
+.we-cover::after { display:block; content:""; position:absolute; width:190px; height:190px; right:-60px; bottom:-125px; border-radius:50%; background:#ffffff55; }
+.we-product-icon { width:82px; height:82px; border-radius:27px; font-size:2.25rem; transition:transform .24s ease, box-shadow .24s ease; }
+.r-card:hover .we-product-icon { transform:translate(-50%,-50%) rotate(-5deg) scale(1.06); box-shadow:0 12px 26px #2b193333; }
+.we-body { min-height:154px; }
+.we-foot { margin-top:auto; }
+@media (prefers-reduced-motion: reduce) {
+  .he-cover img, .we-product-icon { transition:none !important; }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding-inline: 18px; }
+  .welcome-band { padding: 24px 22px; }
+  .grid-restaurants { gap: 14px; }
+}

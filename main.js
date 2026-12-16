@@ -118,6 +118,40 @@ const CampusGo = (() => {
   function getSession() { return getJSON(KEYS.SESSION, null); }
   function setSession(data) { setJSON(KEYS.SESSION, data); }
 
+  async function apiRequest(path, options = {}) {
+    const current = getSession();
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (current?.token) headers.Authorization = `Bearer ${current.token}`;
+    let response;
+    try { response = await fetch(path, { ...options, headers }); }
+    catch (cause) {
+      const error = new Error(location.protocol === 'file:'
+        ? 'Open CampusGo through http://localhost:4173 so it can reach its backend.'
+        : 'CampusGo server is unavailable. Start it from D:\\SKSK-main with npm start.');
+      error.cause = cause; throw error;
+    }
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(body.message || 'The request could not be completed.');
+      error.status = response.status;
+      error.code = body.code;
+      error.detail = body.detail;
+      throw error;
+    }
+    return body;
+  }
+
+  function addToCart(item) {
+    const current = getJSON('cg_cart_react',{state:{items:{}},version:0});
+    const envelope = current && current.state ? current : { state:{items:{}},version:0 };
+    const items = { ...(envelope.state.items || {}) };
+    const previous = items[item.id];
+    items[item.id] = { ...item,qty:(previous?.qty || 0)+1 };
+    setJSON('cg_cart_react',{...envelope,state:{...envelope.state,items}});
+    if (getSession()?.token) apiRequest('/api/cart/items',{method:'POST',body:JSON.stringify({itemCode:item.id,quantity:1})}).catch((error)=>console.warn('Cart database sync failed:',error.message));
+    return items[item.id].qty;
+  }
+
   function getOnboarding() {
     return getJSON(KEYS.ONBOARDING, { idVerified: false, lane: null, hostel: null, dayscholar: null });
   }
@@ -218,7 +252,7 @@ const CampusGo = (() => {
 
   return {
     KEYS, init, toggleTheme, toast, fireConfetti,
-    getSession, setSession, getOnboarding, setOnboarding, patchOnboarding,
+    getSession, setSession, getOnboarding, setOnboarding, patchOnboarding, apiRequest, addToCart,
     requireStep, validators, setFieldError, getJSON, setJSON,
     canAccessWomensEssentials,
   };

@@ -12,6 +12,11 @@
   };
   const backDivider = document.getElementById('fpBackDivider');
   const backLink = document.getElementById('fpBackLink');
+  let resetToken = '';
+  const demoCodeHint = document.createElement('p');
+  demoCodeHint.className = 'muted';
+  demoCodeHint.style.cssText = 'text-align:center;font-size:.8rem;margin:0;';
+  document.getElementById('fpStepOtp').appendChild(demoCodeHint);
 
   function goTo(step) {
     Object.values(steps).forEach((el) => el.classList.remove('is-active'));
@@ -42,7 +47,7 @@
   /* ---------------- STEP 1: request code ---------------- */
   const emailForm = document.getElementById('fpEmailForm');
   const emailInput = document.getElementById('fpEmail');
-  emailForm.addEventListener('submit', (e) => {
+  emailForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!CampusGo.validators.email(emailInput.value)) {
       CampusGo.setFieldError(emailInput, 'Enter a valid email address');
@@ -52,13 +57,17 @@
 
     const btn = document.getElementById('fpSendBtn');
     setLoading(btn, true);
-    setTimeout(() => {
+    try {
+      const result = await CampusGo.apiRequest('/api/password-reset/request',{method:'POST',body:JSON.stringify({email:emailInput.value.trim()})});
       setLoading(btn, false, '<span class="btn-label">Send Reset Code</span>');
       document.getElementById('fpEmailDisplay').textContent = emailInput.value.trim();
-      CampusGo.toast('Reset code sent to your email', 'success');
+      demoCodeHint.textContent = result.debugCode ? `Local evaluation code: ${result.debugCode}` : 'If the account exists, a code has been sent to the registered email.';
       goTo('otp');
       document.querySelector('.otp-digit')?.focus();
-    }, 900);
+    } catch (error) {
+      setLoading(btn,false,'<span class="btn-label">Send Reset Code</span>');
+      CampusGo.setFieldError(emailInput,error.message || 'Could not request a reset code.');
+    }
   });
 
   /* ---------------- STEP 2: OTP entry ---------------- */
@@ -76,7 +85,7 @@
     });
   });
 
-  otpForm.addEventListener('submit', (e) => {
+  otpForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = otpDigits.map((d) => d.value).join('');
     if (code.length !== 6) {
@@ -87,23 +96,27 @@
 
     const btn = document.getElementById('fpVerifyBtn');
     setLoading(btn, true);
-    setTimeout(() => {
+    try {
+      const result = await CampusGo.apiRequest('/api/password-reset/verify',{method:'POST',body:JSON.stringify({email:emailInput.value.trim(),code})});
+      resetToken = result.resetToken;
       setLoading(btn, false, '<span class="btn-label">Verify Code</span>');
       CampusGo.toast('Code verified', 'success');
       goTo('reset');
-    }, 800);
+    } catch(error) {
+      setLoading(btn,false,'<span class="btn-label">Verify Code</span>');
+      otpError.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${error.message || 'Could not verify that code'}`;
+    }
   });
 
   document.getElementById('fpResendLink').addEventListener('click', (e) => {
     e.preventDefault();
     otpDigits.forEach((d) => { d.value = ''; });
-    otpDigits[0].focus();
-    CampusGo.toast('A new code has been sent', 'info');
+    emailForm.requestSubmit();
   });
 
   /* ---------------- STEP 3: set new password ---------------- */
   const resetForm = document.getElementById('fpResetForm');
-  resetForm.addEventListener('submit', (e) => {
+  resetForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const pw = document.getElementById('fpNewPassword');
     const confirm = document.getElementById('fpConfirmPassword');
@@ -123,10 +136,14 @@
 
     const btn = document.getElementById('fpResetBtn');
     setLoading(btn, true);
-    setTimeout(() => {
+    try {
+      await CampusGo.apiRequest('/api/password-reset/complete',{method:'POST',body:JSON.stringify({resetToken,password:pw.value})});
       CampusGo.toast('Password updated successfully', 'success');
       goTo('done');
-    }, 900);
+    } catch(error) {
+      setLoading(btn,false,'<span class="btn-label">Reset Password</span>');
+      CampusGo.setFieldError(pw,error.message || 'Could not update the password.');
+    }
   });
 
   goTo('email');

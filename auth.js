@@ -34,7 +34,7 @@
   });
 
   /* If a session already exists, skip straight to the right onboarding step */
-  if (CampusGo.getSession()) {
+  if (CampusGo.getSession()?.token) {
     const onboarding = CampusGo.getOnboarding();
     if (!onboarding.idVerified) window.location.href = 'verify-id.html';
     else if (!onboarding.lane) window.location.href = 'setup-location.html';
@@ -49,7 +49,7 @@
   }
 
   /* ---------------- SIGN IN ---------------- */
-  signinPanel.addEventListener('submit', (e) => {
+  signinPanel.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('siEmail');
     const password = document.getElementById('siPassword');
@@ -69,22 +69,30 @@
 
     const btn = document.getElementById('signinBtn');
     setLoading(btn, true);
-
-    // Simulated auth call — in v2 this hits a real backend
-    setTimeout(() => {
-      CampusGo.setSession({
-        name: email.value.split('@')[0].replace(/[._]/g, ' '),
-        email: email.value.trim(),
-        role: 'student',
-        signedInAt: Date.now(),
-      });
+    try {
+      const result = await CampusGo.apiRequest('/api/auth/login', { method:'POST', body:JSON.stringify({ email:email.value.trim(),password:password.value }) });
+      CampusGo.setSession({ ...result.user, token:result.token, expiresAt:result.expiresAt, signedInAt:Date.now() });
+      const profile = await CampusGo.apiRequest('/api/profile').catch(() => null);
+      if (profile?.verification?.status === 'verified') {
+        CampusGo.patchOnboarding({ idVerified:true,collegeId:profile.verification.collegeId,gender:profile.verification.gender });
+      }
+      if (profile?.addresses?.length) {
+        const address = profile.addresses.find((item)=>item.isDefault) || profile.addresses[0];
+        CampusGo.patchOnboarding(address.lane === 'hostel'
+          ? { lane:'hostel',hostel:{ name:address.name,floor:address.floor,room:address.room,notes:address.notes || '' } }
+          : { lane:'dayscholar',dayscholar:{ block:address.name,floor:address.floor,room:address.room,freePeriod:address.freePeriod || '' } });
+      }
       CampusGo.toast('Signed in successfully', 'success');
-      setTimeout(() => { window.location.href = 'verify-id.html'; }, 500);
-    }, 900);
+      const onboarding = CampusGo.getOnboarding();
+      setTimeout(() => { window.location.href = !onboarding.idVerified ? 'verify-id.html' : !onboarding.lane ? 'setup-location.html' : 'home.html'; }, 250);
+    } catch (error) {
+      CampusGo.setFieldError(password,error.message || 'Could not sign in. Try again.');
+      setLoading(btn,false,'<span class="btn-label">Sign In</span>');
+    }
   });
 
   /* ---------------- SIGN UP ---------------- */
-  signupPanel.addEventListener('submit', (e) => {
+  signupPanel.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('suName');
     const role = document.getElementById('suRole');
@@ -112,20 +120,15 @@
     const btn = document.getElementById('signupBtn');
     setLoading(btn, true);
 
-    setTimeout(() => {
-      CampusGo.setSession({
-        name: name.value.trim(),
-        email: email.value.trim(),
-        role: role.value,
-        signedInAt: Date.now(),
-      });
+    try {
+      const result = await CampusGo.apiRequest('/api/auth/register', { method:'POST', body:JSON.stringify({ name:name.value.trim(),email:email.value.trim(),role:role.value,password:password.value }) });
+      CampusGo.setSession({ ...result.user, token:result.token, expiresAt:result.expiresAt, signedInAt:Date.now() });
       CampusGo.toast('Account created — let\u2019s verify your college ID', 'success');
-
       // Delivery-partner and teacher signups skip the food-ordering onboarding
-      setTimeout(() => {
-        if (role.value === 'delivery') window.location.href = 'partner-apply.html';
-        else window.location.href = 'verify-id.html';
-      }, 500);
-    }, 900);
+      setTimeout(() => { window.location.href = role.value === 'delivery' ? 'partner-apply.html' : 'verify-id.html'; }, 250);
+    } catch (error) {
+      CampusGo.setFieldError(password,error.message || 'Could not create the account. Try again.');
+      setLoading(btn,false,'<span class="btn-label">Create Account</span>');
+    }
   });
 })();
