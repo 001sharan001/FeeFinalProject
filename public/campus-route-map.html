@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chitkara Campus Route Map · CampusGo</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f5f7f4;color:#17231c;font:15px/1.5 Inter,system-ui,"Segoe UI",sans-serif}
+    .head{padding:15px 20px;background:#fff;border-bottom:1px solid #e1e8e1}.head a{color:#0f6e52;text-decoration:none;font-weight:700;font-size:13px}.head h1{margin:5px 0 0;font-size:21px}.head p{margin:3px 0 0;color:#68756b;font-size:13px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:calc(100dvh - 98px);min-height:520px;max-width:1800px;margin:auto}
+    .map-shell{position:relative;overflow:hidden;background:#dfe9df;touch-action:none;cursor:grab}.map-shell.dragging{cursor:grabbing}.world{position:absolute;width:min(145vh,1200px);aspect-ratio:1142/812;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;user-select:none}
+    .map-image-crop{position:absolute;inset:0;overflow:hidden;background:#79bf78}.map-image-crop img{position:absolute;width:140.105%;height:115.394%;left:-12.96%;top:-11.58%;display:block;max-width:none;pointer-events:none}
+    .route-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.route-line{fill:none;stroke:#0879e8;stroke-width:.58;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px white)}.route-line.track{stroke:#147cda;stroke-dasharray:1.2 1.1}
+    .point{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:23px;height:23px;border:3px solid white;border-radius:50%;box-shadow:0 2px 8px #10201699;cursor:grab;touch-action:none;z-index:2}.point.a{background:#168a48}.point.b{background:#df3f37}.point:after{content:attr(data-label);position:absolute;left:18px;top:-6px;border-radius:6px;background:#ffffffed;padding:3px 7px;font-size:11px;font-weight:750;white-space:nowrap;color:#25352a}
+    .courier{position:absolute;left:var(--x);top:var(--y);z-index:3;transform:translate(-50%,-50%);width:38px;height:38px;border:3px solid white;border-radius:50%;background:#086ac2;color:#fff;display:grid;place-items:center;box-shadow:0 2px 10px #10201699;font-size:17px;pointer-events:none;transition:filter .2s}.courier[hidden]{display:none}.courier:after{content:"";position:absolute;inset:-7px;border:2px solid #086ac277;border-radius:50%;animation:pulse 1.5s ease-out infinite}@keyframes pulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+    .tools{position:absolute;left:12px;top:12px;display:flex;gap:7px;flex-wrap:wrap;z-index:4}.tools button,.panel button{border:1px solid #d6e0d8;border-radius:9px;background:#fff;color:#17231c;padding:8px 11px;font:inherit;cursor:pointer;box-shadow:0 2px 8px #263a2915}.tools button:hover,.panel button:hover{border-color:#63a575}
+    .tip{position:absolute;left:12px;bottom:12px;background:#fffffff0;padding:7px 10px;border-radius:8px;color:#59675e;font-size:12px;z-index:4}.panel{background:#fff;border-left:1px solid #e1e8e1;padding:17px;overflow:auto}.panel h2{font-size:18px;margin:0 0 10px}.field{margin:10px 0}.field label{display:block;font-size:11px;color:#5c6a60;font-weight:750;margin-bottom:4px;letter-spacing:.04em}.field input{width:100%;padding:10px;border:1px solid #d1ddd4;border-radius:8px;font:inherit;color:inherit;background:#fff}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.actions #route{grid-column:1/-1;background:#0f6e52;color:white;border:0;font-weight:700}.result{margin-top:13px;background:#f0f6f1;padding:12px;border:1px solid #dce9dd;border-radius:10px}.result strong{font-size:20px}.result p{font-size:12px;color:#5c695f;margin:4px 0}.method{margin-top:12px;padding-top:11px;border-top:1px solid #e4eae5;font-size:11px;color:#647168}.error{font-size:12px;color:#b5342d;min-height:16px;margin-top:5px}
+    .embedded{background:transparent}.embedded .head{display:none}.embedded .layout{height:auto;min-height:0;max-width:none;grid-template-columns:minmax(0,1fr) 300px}.embedded .map-shell{height:clamp(360px,52vw,620px);border-radius:0 0 0 12px}.embedded .panel{border-radius:0 0 12px 0}
+    .embedded-dark{color:#eef4ef}.embedded-dark .panel,.embedded-dark .tools button,.embedded-dark .panel button{background:#17221d;color:#eef4ef;border-color:#34443a}.embedded-dark .field input{background:#101914;color:#eef4ef;border-color:#46564b}.embedded-dark .result{background:#1f3027;border-color:#344d3d}.embedded-dark .result p,.embedded-dark .method,.embedded-dark .tip{color:#c2cec5}.embedded-dark .tip{background:#17221ded}.embedded-dark .map-shell{background:#263b2e}
+    @media(max-width:760px){.head{padding:12px 14px}.layout{height:calc(100dvh - 90px);min-height:600px;grid-template-columns:1fr;grid-template-rows:minmax(320px,1fr) 280px}.world{width:min(120vw,1100px)}.panel{border-left:0;border-top:1px solid #dbe4dc;padding:12px}.tip{font-size:11px}.embedded .layout{height:auto;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(330px,52vh) auto}.embedded .map-shell{height:auto;min-height:330px;border-radius:0}.embedded .panel{border-radius:0;padding:14px}.embedded .world{width:min(125vw,1000px)}}
+  </style>
+</head>
+<body>
+  <header class="head"><a href="home.html">← CampusGo</a><h1>Chitkara Campus Route Map</h1><p>Plan an approximate shortest route along the gray campus roads.</p></header>
+  <main class="layout">
+    <section class="map-shell" id="shell" aria-label="Interactive campus map">
+      <div class="world" id="world">
+        <div class="map-image-crop"><img src="assets/maps/chitkara-campus-guide.png" alt="Guide map of Chitkara University, Punjab"></div>
+        <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="line" class="route-line" d=""></path></svg>
+        <button class="point a" id="pinA" data-label="A · Start" aria-label="Drag start location"></button>
+        <button class="point b" id="pinB" data-label="B · Destination" aria-label="Drag delivery destination"></button>
+        <span class="courier" id="courier" aria-label="Demo delivery partner" hidden>🛵</span>
+      </div>
+      <div class="tools"><button id="zoomIn">＋ Zoom</button><button id="zoomOut">− Zoom</button><button id="reset">Reset view</button></div>
+      <div class="tip">Drag pins to adjust · Drag map to pan · Scroll or use zoom controls</div>
+    </section>
+    <aside class="panel">
+      <h2>Plan your route</h2>
+      <div class="field"><label for="from">START</label><input id="from" list="places" placeholder="Choose a campus landmark"></div>
+      <div class="field"><label for="to">DESTINATION</label><input id="to" list="places" placeholder="Choose your delivery location"></div>
+      <datalist id="places"></datalist>
+      <div class="actions"><button id="swap">Swap</button><button id="clear">Clear</button></div>
+      <div class="error" id="error" role="alert"></div>
+      <div class="result" id="result"><strong>Ready</strong><p>Choose start and destination to preview a route.</p></div>
+      <div class="method" id="method">Routes follow the approximate motorable roads shown in gray on the campus guide. This map is a prototype and does not use live GPS.</div>
+    </aside>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const tracking = params.get('tracking') === '1';
+    const embedded = params.get('embed') === '1';
+    if (embedded) {
+      document.body.classList.add('embedded');
+      if (params.get('theme') === 'dark') document.body.classList.add('embedded-dark');
+      document.querySelector('.head').remove();
+    }
+
+    let places = [
+      ['Main Gate',7,28],['North Academic Cluster',27,26],['Alpha Zone',22,39],['Car Parking North',30,31],
+      ['Beta Zone',35,45],['Chitkara Business School',29,49],['Central Academic Cluster',41,34],['Cricket Ground',50,41],
+      ['Boys Hostels',57,24],['Girls Hostels',67,42],['Karnal Technology Campus',60,83],['Sports Arena',19,59],
+      ['Outdoor Sports Court',27,68],['Swimming Pool',30,70],['South-West Parking',12,73],['Seminar Halls',38,66],
+      ['Bus Parking',45,57],['South Academic Cluster',54,63],['Central Food Area',44,54],['East Green',72,67],
+      ['East Entrance',93,38],['North-East Parking',52,21],
+    ];
+
+    // Road centerlines are digitized in source-image pixels, then converted to the
+    // map viewport's percentage coordinates. All graph edges sit on gray roads.
+    const roadPixels = {
+      'Main Gate':[185,330], 'Gate Road West':[235,330], 'Gate Road East':[300,332],
+      'Alpha Road Bend':[355,342], 'North Car Park Road':[405,370], 'Central West Road':[465,405],
+      'Central Road Bend':[525,445], 'Food Road Junction':[635,505], 'Hostel Road West':[700,520],
+      'Hostel Road South West':[770,515], 'Hostel Road South East':[820,510],
+      'Cricket Road East Lower':[850,485], 'Cricket Road East Bend':[880,445],
+      'Cricket Road East Upper':[910,400], 'Hostel Road North East':[935,365],
+      'Boys Road East':[900,335], 'Boys Road North':[855,300], 'Boys Hostels Access':[815,275],
+      'Sports Road North':[180,390], 'Sports Road West':[190,440], 'Sports Road Bend':[230,480],
+      'Sports Road East':[285,510], 'Bus Parking South Road':[710,545], 'South Campus Road':[790,600],
+      'Karnal Road Bend':[850,650], 'Karnal Road West':[900,700],
+      'North Parking Road':[520,260], 'North Road Bend':[575,300], 'North Academic Road':[530,370],
+    };
+    const imageToMapPoint = ([x,y]) => [x/1600*140.105-12.96,y/937*115.394-11.58];
+    const graphNodes = Object.fromEntries(Object.entries(roadPixels).map(([name,pixel])=>[name,imageToMapPoint(pixel)]));
+    const edgePairs = [
+      ['Main Gate','Gate Road West'],['Gate Road West','Gate Road East'],['Gate Road East','Alpha Road Bend'],
+      ['Alpha Road Bend','North Car Park Road'],['North Car Park Road','Central West Road'],
+      ['Central West Road','Central Road Bend'],['Central Road Bend','Food Road Junction'],
+      ['Food Road Junction','Hostel Road West'],['Hostel Road West','Hostel Road South West'],
+      ['Hostel Road South West','Hostel Road South East'],['Hostel Road South East','Cricket Road East Lower'],
+      ['Cricket Road East Lower','Cricket Road East Bend'],['Cricket Road East Bend','Cricket Road East Upper'],
+      ['Cricket Road East Upper','Hostel Road North East'],['Hostel Road North East','Boys Road East'],
+      ['Boys Road East','Boys Road North'],['Boys Road North','Boys Hostels Access'],
+      ['Gate Road West','Sports Road North'],['Sports Road North','Sports Road West'],
+      ['Sports Road West','Sports Road Bend'],['Sports Road Bend','Sports Road East'],
+      ['Food Road Junction','Bus Parking South Road'],
+      ['Bus Parking South Road','South Campus Road'],['South Campus Road','Karnal Road Bend'],
+      ['Karnal Road Bend','Karnal Road West'],['North Parking Road','North Road Bend'],
+      ['North Road Bend','Boys Road North'],['North Road Bend','North Academic Road'],
+      ['North Academic Road','North Car Park Road'],
+    ];
+    const accessNodes = {
+      'North Academic Cluster':'North Academic Road','Alpha Zone':'Gate Road West','Car Parking North':'North Car Park Road',
+      'Beta Zone':'Central Road Bend','Chitkara Business School':'Central West Road','Central Academic Cluster':'North Academic Road',
+      'Cricket Ground':'Hostel Road West','Central Food Area':'Food Road Junction','Bus Parking':'Bus Parking South Road',
+      'Sports Arena':'Sports Road West','Outdoor Sports Court':'Sports Road East','Swimming Pool':'Sports Road East',
+      'Seminar Halls':'Food Road Junction','South Academic Cluster':'Bus Parking South Road','Boys Hostels':'Boys Hostels Access',
+      'Girls Hostels':'Hostel Road South East','East Green':'Cricket Road East Upper','East Entrance':'Hostel Road North East',
+      'Karnal Technology Campus':'Karnal Road West','South-West Parking':'Sports Road West','North-East Parking':'North Parking Road',
+    };
+    const adjacency = Object.fromEntries(Object.keys(graphNodes).map((key) => [key, []]));
+    const aspect = 1142 / 812;
+    const edgeLength = (a,b) => Math.hypot((graphNodes[a][0]-graphNodes[b][0])*aspect,graphNodes[a][1]-graphNodes[b][1]);
+    edgePairs.forEach(([a,b]) => { const w=edgeLength(a,b); adjacency[a].push([b,w]); adjacency[b].push([a,w]); });
+
+    const $ = (selector) => document.querySelector(selector);
+    const list = $('#places'), fromInput = $('#from'), toInput = $('#to');
+    const world = $('#world'), shell = $('#shell'), pinA = $('#pinA'), pinB = $('#pinB'), line = $('#line'), courier = $('#courier');
+    const makeOption = (place) => { const option=document.createElement('option'); option.value=place[0]; return option; };
+    function fillOptions(){list.replaceChildren(...places.map(makeOption));}
+    fillOptions();
+
+    let A={x:7,y:28}, B={x:67,y:42}, routePoints=[], pinsVisible=false, scale=1, tx=0, ty=0, drag=null;
+    let trackingProgress=Math.max(0,Math.min(1,Number(params.get('progress'))||0));
+    let animatedProgress=trackingProgress, animationFrame=0;
+    function nearestGraphNode(point){
+      return Object.keys(graphNodes).reduce((best,key)=>{
+        const q=graphNodes[key], d=Math.hypot((q[0]-point.x)*aspect,q[1]-point.y);
+        return d<best.distance?{key,distance:d}:best;
+      },{key:null,distance:Infinity}).key;
+    }
+    function shortestPath(startName,endName,startPoint,endPoint){
+      const exactStart=Object.hasOwn(adjacency,startName)?startName:(accessNodes[startName]||nearestGraphNode(startPoint));
+      const exactEnd=Object.hasOwn(adjacency,endName)?endName:(accessNodes[endName]||nearestGraphNode(endPoint));
+      const distance=Object.fromEntries(Object.keys(adjacency).map(k=>[k,Infinity]));
+      const previous={}; const pending=new Set(Object.keys(adjacency)); distance[exactStart]=0;
+      while(pending.size){
+        let current=null; for(const key of pending) if(current===null||distance[key]<distance[current]) current=key;
+        if(current===null||!Number.isFinite(distance[current])) break;
+        pending.delete(current); if(current===exactEnd) break;
+        for(const [next,cost] of adjacency[current]) if(pending.has(next)&&distance[current]+cost<distance[next]){distance[next]=distance[current]+cost;previous[next]=current;}
+      }
+      const keys=[];let cursor=exactEnd;keys.unshift(cursor);while(cursor!==exactStart&&previous[cursor]){cursor=previous[cursor];keys.unshift(cursor)}
+      const points=keys.map(key=>({x:graphNodes[key][0],y:graphNodes[key][1]}));
+      // Keep route endpoints on the road; the pin remains beside the road at the destination.
+      return points;
+    }
+    function view(){world.style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(${scale})`;}
+    function setPin(el,point){el.style.setProperty('--x',point.x+'%');el.style.setProperty('--y',point.y+'%');}
+    function routeD(points){return points.map((point,index)=>`${index?'L':'M'} ${point.x} ${point.y}`).join(' ');}
+    function pointAlong(points,progress){
+      const rect=world.getBoundingClientRect();
+      const lengths=[];let total=0;
+      for(let i=1;i<points.length;i++){const dx=(points[i].x-points[i-1].x)*rect.width/100,dy=(points[i].y-points[i-1].y)*rect.height/100;const len=Math.hypot(dx,dy);lengths.push(len);total+=len;}
+      let remaining=total*progress;
+      for(let i=0;i<lengths.length;i++){if(remaining<=lengths[i]||i===lengths.length-1){const t=lengths[i]?remaining/lengths[i]:0;return{x:points[i].x+(points[i+1].x-points[i].x)*t,y:points[i].y+(points[i+1].y-points[i].y)*t};}remaining-=lengths[i];}
+      return points.at(-1);
+    }
+    function paint(){
+      pinA.hidden=!pinsVisible;pinB.hidden=!pinsVisible;
+      setPin(pinA,A);setPin(pinB,B);
+      line.setAttribute('d',routePoints.length>1?routeD(routePoints):'');
+      line.classList.toggle('track',tracking);
+      courier.hidden=!tracking||routePoints.length<2;
+      if(!courier.hidden){const pos=pointAlong(routePoints,animatedProgress);courier.style.setProperty('--x',pos.x+'%');courier.style.setProperty('--y',pos.y+'%');}
+      view();
+    }
+    function route(){
+      const a=fromInput.value.trim(),b=toInput.value.trim();
+      const resolve=(value)=>{
+        const named=places.find(p=>p[0].toLowerCase()===value.toLowerCase());if(named)return named;
+        const match=value.match(/^\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)\s*%?\s*$/);
+        if(!match)return null;const x=Number(match[1]),y=Number(match[2]);
+        return x<=100&&y<=100?['Map pin',x,y]:null;
+      };
+      const start=resolve(a),end=resolve(b);
+      if(!start||!end){$('#error').textContent='Choose a start and destination from the campus landmark list.';return false;}
+      $('#error').textContent='';
+      const startNode=Object.hasOwn(adjacency,start[0])?start[0]:(accessNodes[start[0]]||nearestGraphNode({x:Number(start[1]),y:Number(start[2])}));
+      const endNode=Object.hasOwn(adjacency,end[0])?end[0]:(accessNodes[end[0]]||nearestGraphNode({x:Number(end[1]),y:Number(end[2])}));
+      A={x:graphNodes[startNode][0],y:graphNodes[startNode][1]};B={x:graphNodes[endNode][0],y:graphNodes[endNode][1]};
+      pinsVisible=true;routePoints=shortestPath(startNode,endNode,A,B);paint();
+      const rect={width:world.clientWidth,height:world.clientHeight};let px=0;
+      for(let i=1;i<routePoints.length;i++)px+=Math.hypot((routePoints[i].x-routePoints[i-1].x)*rect.width/100,(routePoints[i].y-routePoints[i-1].y)*rect.height/100);
+      const metres=px*.5;$('#result').innerHTML=`<strong>${metres<1000?Math.round(metres)+' m':(metres/1000).toFixed(2)+' km'}</strong><p>${start[0]} → ${end[0]}</p><p>Approximate shortest mapped road route · ${Math.max(1,Math.round(metres/75))} min walk</p>`;
+      return true;
+    }
+    const autoRoute=()=>{if(fromInput.value.trim()&&toInput.value.trim())route();};
+    fromInput.addEventListener('change',autoRoute);toInput.addEventListener('change',autoRoute);
+    [fromInput,toInput].forEach(input=>input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();autoRoute();}}));
+    $('#swap').addEventListener('click',()=>{[fromInput.value,toInput.value]=[toInput.value,fromInput.value];autoRoute();});
+    $('#clear').addEventListener('click',()=>{fromInput.value='';toInput.value='';routePoints=[];pinsVisible=false;$('#result').innerHTML='<strong>Ready</strong><p>Choose start and destination to preview a route.</p>';$('#error').textContent='';paint();});
+    function dragPin(event,which){event.stopPropagation();event.preventDefault();drag={type:which};event.currentTarget.setPointerCapture(event.pointerId);}
+    function movePin(event){if(!drag||drag.type==='pan')return;const r=world.getBoundingClientRect();const point={x:Math.max(0,Math.min(100,(event.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(100,(event.clientY-r.top)/r.height*100))};if(drag.type==='A'){A=point;fromInput.value=`${point.x.toFixed(1)}, ${point.y.toFixed(1)}`;}else{B=point;toInput.value=`${point.x.toFixed(1)}, ${point.y.toFixed(1)}`;}pinsVisible=true;routePoints=[];paint();}
+    pinA.onpointerdown=e=>dragPin(e,'A');pinB.onpointerdown=e=>dragPin(e,'B');pinA.onpointermove=pinB.onpointermove=movePin;
+    pinA.onpointerup=pinB.onpointerup=()=>{if(drag&&drag.type!=='pan')route();drag=null;};
+    shell.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={type:'pan',x:e.clientX,y:e.clientY,tx,ty};shell.setPointerCapture(e.pointerId);shell.classList.add('dragging');});
+    shell.addEventListener('pointermove',e=>{if(!drag||drag.type!=='pan')return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;view();});
+    shell.addEventListener('pointerup',()=>{drag=null;shell.classList.remove('dragging');});
+    shell.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.65,Math.min(4,scale*(e.deltaY<0?1.16:.86)));view();},{passive:false});
+    $('#zoomIn').onclick=()=>{scale=Math.min(4,scale*1.25);view();};$('#zoomOut').onclick=()=>{scale=Math.max(.65,scale/1.25);view();};$('#reset').onclick=()=>{scale=1;tx=0;ty=0;view();};
+    let replaying=false;
+    function animateCourier(target){
+      replaying=false;
+      cancelAnimationFrame(animationFrame);
+      const start=animatedProgress,started=performance.now(),duration=900;
+      function frame(now){const t=Math.min(1,(now-started)/duration),ease=t*t*(3-2*t);animatedProgress=start+(target-start)*ease;paint();if(t<1)animationFrame=requestAnimationFrame(frame);}
+      animationFrame=requestAnimationFrame(frame);
+    }
+    function replayCourier(){
+      if(!tracking||routePoints.length<2)return;
+      replaying=true;cancelAnimationFrame(animationFrame);animatedProgress=0;paint();
+      const started=performance.now(),duration=18000;
+      function frame(now){
+        if(!replaying)return;
+        const t=Math.min(1,(now-started)/duration);
+        // Ease each road segment gently while keeping progress monotonic.
+        animatedProgress=t*t*(3-2*t);paint();
+        if(t<1)animationFrame=requestAnimationFrame(frame);else replaying=false;
+      }
+      animationFrame=requestAnimationFrame(frame);
+    }
+    window.addEventListener('message',event=>{
+      if(event.origin!==location.origin||event.data?.type!=='campusgo:tracking-progress')return;
+      if(replaying)return;
+      trackingProgress=Math.max(0,Math.min(1,Number(event.data.progress)||0));
+      if(tracking)animateCourier(trackingProgress);else{cancelAnimationFrame(animationFrame);animatedProgress=trackingProgress;paint();}
+    });
+    window.addEventListener('resize',paint);
+
+    (async()=>{
+      try{const response=await fetch('/api/campus-places',{cache:'no-store'});if(response.ok){const payload=await response.json();if(payload.places?.length){places=payload.places.map(p=>[p.name,Number(p.x),Number(p.y)]);fillOptions();}}}
+      catch(error){console.info('Using the built-in landmark list until the campus-place API is available.');}
+      const from=params.get('from'),to=params.get('destination');
+      if(from)fromInput.value=from;
+      if(to)toInput.value=to;
+      if(from&&to)route();else paint();
+      if(Number(params.get('replay'))>0)replayCourier();
+    })();
+  </script>
+</body>
+</html>
