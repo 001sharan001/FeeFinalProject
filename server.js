@@ -264,7 +264,7 @@ async function handleApi(req, res, url) {
       // Use mysql2's value-placeholder query protocol here rather than COM_STMT_EXECUTE.
       // Some local MySQL server/driver combinations reject this otherwise valid upsert
       // with ER_WRONG_ARGUMENTS when using execute(); placeholders still escape all values.
-      await pool.query(`INSERT INTO verifications(user_id,college_id,gender,id_photo_path,verification_status,verified_at) VALUES(?,?,?,?, 'verified',NOW()) ON DUPLICATE KEY UPDATE college_id=VALUES(college_id),gender=VALUES(gender),id_photo_path=VALUES(id_photo_path),verification_status='verified',verified_at=NOW()`, [user.id,collegeId,String(data.idPhotoPath || '').slice(0,255) || null]);
+      await pool.query(`INSERT INTO verifications(user_id,college_id,gender,id_photo_path,verification_status,verified_at) VALUES(?,?,?,?,'verified',NOW()) ON DUPLICATE KEY UPDATE college_id=VALUES(college_id),gender=VALUES(gender),id_photo_path=VALUES(id_photo_path),verification_status='verified',verified_at=NOW()`, [user.id,collegeId,gender,String(data.idPhotoPath || '').slice(0,255) || null]);
       return sendJson(res, 200, { ok:true,status:'verified' });
     } catch (error) {
       console.error('Student verification save failed:', error.code || '', error.message);
